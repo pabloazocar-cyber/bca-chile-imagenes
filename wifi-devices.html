@@ -9,7 +9,7 @@
   --bg:#f5f6f8; --surface:#ffffff; --surface-2:#eef0f3; --border:#dfe3e8; --text:#14171c; --muted:#5d6675;
   --accent:#2457d6; --accent-soft:#e7eefc; --accent-ink:#ffffff;
   --ok:#15803d; --ok-soft:#e3f4e8; --warn:#a15c07; --warn-soft:#fdf1dc; --danger:#c62828; --danger-soft:#fbe6e6;
-  --c-light:#b7791f; --c-light-bg:#fdf3e1; --c-media:#7c3aed; --c-media-bg:#f1eafe; --c-other:#2b6cb0; --c-other-bg:#e6effa;
+  --c-light:#b7791f; --c-light-bg:#fdf3e1; --c-media:#7c3aed; --c-media-bg:#f1eafe; --c-other:#2b6cb0; --c-other-bg:#e6effa; --c-personal:#15803d; --c-personal-bg:#e4f4ea;
   --radius:12px; --shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.07);
   color-scheme: light dark;
 }
@@ -18,7 +18,7 @@
     --bg:#0e1014; --surface:#161920; --surface-2:#1f232b; --border:#2a303a; --text:#e7e9ee; --muted:#98a1b0;
     --accent:#6b93ff; --accent-soft:#1d2840; --accent-ink:#0b1020;
     --ok:#4ade80; --ok-soft:#13291b; --warn:#fbbf24; --warn-soft:#2d2410; --danger:#f87171; --danger-soft:#2f1617;
-    --c-light:#f2c057; --c-light-bg:#2d2412; --c-media:#b69cff; --c-media-bg:#231c38; --c-other:#7fb2ee; --c-other-bg:#15233a;
+    --c-light:#f2c057; --c-light-bg:#2d2412; --c-media:#b69cff; --c-media-bg:#231c38; --c-other:#7fb2ee; --c-other-bg:#15233a; --c-personal:#6ee7a0; --c-personal-bg:#12291c;
     --shadow:none;
   }
 }
@@ -139,6 +139,8 @@ dialog::backdrop{background:rgba(10,12,16,.45)}
 .sect h4{font-size:13px;margin:14px 0 6px;color:var(--muted);font-weight:600}
 .row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:7px 0;min-height:42px}
 .row > .lbl{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis}
+.card .row > .lbl{flex:none}
+.card .row input[type=range]{flex:1;min-width:0;width:auto}
 .row > .lbl small{display:block;color:var(--muted);font-size:12px}
 .seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;flex:none}
 .seg button{border:0;background:var(--surface);padding:6px 14px;cursor:pointer;min-height:34px;font-weight:500}
@@ -181,6 +183,17 @@ pre.out:empty{display:none}
 .toast.err{background:var(--danger);color:#fff}
 .toast.out{opacity:0;transform:translateY(6px)}
 
+.c-personal{background:var(--c-personal-bg);color:var(--c-personal)}
+.banner.ok{background:var(--ok-soft);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}
+body.helper .no-helper{display:none!important}
+body:not(.helper) .helper-only{display:none!important}
+#helperNet{font-size:14px;color:var(--text);min-height:38px;display:flex;align-items:center}
+.section-title{font-size:16px;margin:30px 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.section-title .muted{font-weight:400}
+.np{font-size:13px;color:var(--muted);margin:2px 0 8px}
+.np b{display:block;font-size:15px;color:var(--text)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;background:var(--surface-2);padding:1px 5px;border-radius:5px}
+
 @media (max-width:640px){
   .scan-row{align-items:stretch}
   .scan-row > .field{width:100%}
@@ -207,9 +220,13 @@ pre.out:empty{display:none}
     <b>This page is loaded from a website over HTTPS.</b> Browsers block HTTPS pages from talking to devices on your network. Save this file to your computer and open it from there (double-click it).
   </div>
 
+  <div class="banner ok helper-only">
+    <b>Helper connected.</b> Your computer is scanning with its own network tools, so phones, laptops and quiet gadgets show up too. It also adds controls for Chromecast, Sonos, Kasa and Yeelight, plus Wake-on-LAN.
+  </div>
+
   <section class="panel">
     <div class="scan-row">
-      <div class="field">
+      <div class="field no-helper">
         <span id="netLbl">Network to scan</span>
         <div class="subnet" role="group" aria-labelledby="netLbl">
           <input id="subnet" type="text" class="mono" value="192.168.1" spellcheck="false" autocomplete="off" aria-label="First three parts of the network address, for example 192.168.1">
@@ -219,13 +236,14 @@ pre.out:empty{display:none}
           <input id="to" type="number" class="mono num" min="1" max="254" value="254" aria-label="Last address">
         </div>
       </div>
+      <div class="field helper-only"><span>Your network</span><div id="helperNet">Waiting for the helper…</div></div>
       <div class="scan-actions">
-        <button id="detectBtn" class="btn" type="button">Find my network</button>
+        <button id="detectBtn" class="btn no-helper" type="button">Find my network</button>
         <button id="scanBtn" class="btn primary" type="button">Scan network</button>
       </div>
     </div>
     <div id="detectOut" class="chips" aria-live="polite"></div>
-    <details class="adv">
+    <details class="adv no-helper">
       <summary>Scan settings</summary>
       <div class="adv-grid">
         <label class="field"><span>Wait per address (ms)</span><input id="timeout" type="number" min="300" max="10000" step="100" value="2000"></label>
@@ -244,6 +262,7 @@ pre.out:empty{display:none}
     <div class="tool-right">
       <input id="search" type="search" placeholder="Search name, IP or type" aria-label="Search devices">
       <button id="addBtn" class="btn" type="button">Add device</button>
+      <button id="btBtn" class="btn" type="button">Bluetooth</button>
       <details class="menu" id="moreMenu">
         <summary class="btn" aria-label="More actions">More</summary>
         <div class="menu-list">
@@ -257,12 +276,19 @@ pre.out:empty{display:none}
   <div id="summary" class="muted small"></div>
   <section id="grid" class="grid" aria-live="polite"></section>
 
+  <section id="bleSection" hidden>
+    <h2 class="section-title">Bluetooth devices <span class="muted small">Connected from this browser. They disappear when you reload the page.</span></h2>
+    <div id="bleGrid" class="grid"></div>
+  </section>
+
   <details class="panel about">
     <summary>How this works, and what it can't do</summary>
     <ul class="muted">
       <li><b>No app, no server.</b> Everything runs in this page. It doesn't send anything to the internet; names and pairing keys are saved in this browser only.</li>
       <li><b>How devices are found.</b> Web pages aren't allowed to read your router's device list or use discovery protocols (ARP, Bonjour/mDNS, UPnP). So this page checks every address in the range (for example 192.168.1.1–254) and times which ones answer. A quick answer means something is there.</li>
-      <li><b>Some devices stay hidden.</b> Phones, laptops with a firewall and sleeping gadgets often ignore unexpected connections, so they may not show up. For a complete list, open your router's "connected devices" page. It usually shows up here as the Router card.</li>
+      <li><b>Some devices stay hidden.</b> Phones, laptops with a firewall and sleeping gadgets often ignore unexpected connections, so the page on its own may miss them. For the complete list, use the helper (next point) or your router's "connected devices" page.</li>
+      <li><b>The helper finds everything.</b> Put <code>wifi-helper.py</code> in the same folder as this page and run it. It needs Python 3.8 or newer: <code>python3 wifi-helper.py</code>, or <code>py wifi-helper.py</code> on Windows. It uses your computer's own network tools to list every device, phones and laptops included, with names and makers, and opens this page at <code>http://127.0.0.1:8765</code>. It also adds playback control for Chromecast and Google TV, Sonos, TP-Link Kasa plugs and Yeelight bulbs, plus Wake-on-LAN.</li>
+      <li><b>Bluetooth</b> works in Chrome and Edge. The Bluetooth button connects to one nearby Bluetooth Low Energy device at a time, which you pick from a list the browser shows. The page reads battery level and device info. It can control LED strips with the common ELK-BLEDOM or Triones controllers (apps such as Lotus Lantern, duoCo Strip or Happy Lighting). Other gadgets, like concert light sticks or headphones, use private commands the page doesn't know. A gadget that's connected to your phone usually won't appear in the list.</li>
       <li><b>“Confirmed”</b> means the device answered a web request. <b>“Probably there”</b> means it answered but refused the connection. Rescanning the same range within about 20 seconds can cause false “Probably there” entries on macOS.</li>
       <li><b>Can be controlled from here:</b> WLED, Shelly, Tasmota, ESPHome, Philips Hue (via the bridge), Roku, Samsung Smart TVs (2016 and newer) and older Philips TVs (2011–2015).</li>
       <li><b>Found, but need their own app:</b> Google Cast/Nest, Sonos, AirPlay, TP-Link Kasa/Tapo, Tuya/Smart Life, Wemo, Yeelight, cameras. These use protocols a web page can't speak. A device with its own web page gets an “Open web page” button.</li>
@@ -362,6 +388,12 @@ async function probe(url, timeout, master) {
 
 // Read a reply (only works when the device allows cross-site reads, i.e. sends CORS headers).
 async function getText(url, timeout = 2500, init = {}) {
+  if (helper.on && /^http:\/\//i.test(url)) {
+    try {
+      const r = await hapi('proxy', { url, method: init.method || 'GET', headers: init.headers || {}, body: init.body ?? null, timeout: timeout / 1000 });
+      return r.status >= 200 && r.status < 300 ? r.body : null;
+    } catch { return null; }
+  }
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeout);
   try {
@@ -413,28 +445,42 @@ const ICONS = {
   router: '<svg viewBox="0 0 24 24"><rect x="2" y="13" width="20" height="7" rx="2"/><path d="M6 16.5h.01M10 16.5h.01"/><path d="M6 13l-1.5-8M18 13l1.5-8"/></svg>',
   globe: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>',
   question: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.6M12 17h.01"/></svg>',
+  phone: '<svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg>',
+  laptop: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>',
+  camera: '<svg viewBox="0 0 24 24"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6H7l1.5-2h7L17 6h1.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  gamepad: '<svg viewBox="0 0 24 24"><path d="M6.5 8h11a4.5 4.5 0 0 1 4.4 5.4l-.5 2.4a2.6 2.6 0 0 1-4.5 1.2L15 15H9l-1.9 2a2.6 2.6 0 0 1-4.5-1.2l-.5-2.4A4.5 4.5 0 0 1 6.5 8z"/><path d="M7.5 10.5v3M6 12h3M16 11h.01M18 13h.01"/></svg>',
+  bt: '<svg viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg>',
 };
 
+const HELPER_TIP = ' Run wifi-helper.py on your computer to control it from this page (see “How this works” at the bottom).';
 const TYPES = {
   wled:          { label: 'WLED light strip', icon: 'bulb', cat: 'light', ctl: true },
   shelly:        { label: 'Shelly switch / dimmer', icon: 'plug', cat: 'light', ctl: true },
   tasmota:       { label: 'Tasmota device', icon: 'plug', cat: 'light', ctl: true },
   esphome:       { label: 'ESPHome device', icon: 'chip', cat: 'light', ctl: true },
   hue:           { label: 'Philips Hue Bridge', icon: 'hub', cat: 'light', ctl: true },
+  kasa:          { label: 'TP-Link Kasa', icon: 'plug', cat: 'light', helperCtl: true, why: 'Kasa plugs and bulbs use a raw network protocol that web pages can’t speak.' },
+  yeelight:      { label: 'Yeelight bulb', icon: 'bulb', cat: 'light', helperCtl: true, why: 'Yeelight bulbs use a raw network protocol that web pages can’t speak.' },
+  wemo:          { label: 'Belkin Wemo (possible)', icon: 'plug', cat: 'light', why: 'Wemo uses SOAP requests that browsers can’t send to other devices. Use the Wemo app or Home Assistant.' },
+  iot:           { label: 'Smart-home gadget', icon: 'chip', cat: 'light', why: 'This gadget doesn’t offer a way in that this page knows. Use its own app. If it runs Tasmota, ESPHome or WLED, change its type under Settings.' },
   roku:          { label: 'Roku player / TV', icon: 'tv', cat: 'media', ctl: true },
   samsung:       { label: 'Samsung Smart TV', icon: 'tv', cat: 'media', ctl: true },
   philipstv:     { label: 'Philips TV', icon: 'tv', cat: 'media', ctl: true },
-  cast:          { label: 'Google Cast / Nest', icon: 'speaker', cat: 'media', why: 'Google Cast devices only accept commands over the Cast protocol. Use the Google Home app or the Cast button in Chrome.' },
-  sonos:         { label: 'Sonos speaker', icon: 'speaker', cat: 'media', why: 'Sonos needs request headers that browsers won’t send to other devices. Use the Sonos app.' },
+  cast:          { label: 'Google Cast / Nest', icon: 'speaker', cat: 'media', helperCtl: true, why: 'Chromecast, Google TV and Nest devices only take commands over the Google Cast protocol, which a web page can’t speak on its own.' },
+  sonos:         { label: 'Sonos speaker', icon: 'speaker', cat: 'media', helperCtl: true, why: 'Sonos needs request headers that browsers won’t send to other devices.' },
   airplay:       { label: 'AirPlay device (Apple TV, HomePod or Mac)', icon: 'speaker', cat: 'media', why: 'AirPlay is Apple’s own protocol. Control it from Control Center on an iPhone or Mac.' },
+  tv:            { label: 'Smart TV / streaming box', icon: 'tv', cat: 'media', why: 'This TV or streaming box only takes commands through its maker’s app or remote.' },
+  speaker:       { label: 'Smart speaker or display', icon: 'speaker', cat: 'media', why: 'Smart speakers are controlled through their maker’s app (Alexa, Google Home and so on).' },
   plex:          { label: 'Plex Media Server', icon: 'server', cat: 'media' },
   jellyfin:      { label: 'Jellyfin server', icon: 'server', cat: 'media' },
+  phone:         { label: 'Phone, tablet or laptop', icon: 'phone', cat: 'personal' },
+  computer:      { label: 'Computer', icon: 'laptop', cat: 'personal', why: 'Computers can’t be controlled from a web page. If it supports Wake-on-LAN, the “Wake up” button below can switch it on.' },
+  console:       { label: 'Game console', icon: 'gamepad', cat: 'personal' },
   homeassistant: { label: 'Home Assistant', icon: 'hub', cat: 'other', why: 'Home Assistant has its own dashboard. Use “Open web page” and control everything from there.' },
-  wemo:          { label: 'Belkin Wemo (possible)', icon: 'plug', cat: 'light', why: 'Wemo uses SOAP requests that browsers can’t send to other devices. Use the Wemo app or Home Assistant.' },
-  kasa:          { label: 'TP-Link Kasa (possible)', icon: 'plug', cat: 'light', why: 'Kasa devices use a raw network protocol that web pages can’t speak. Use the Kasa/Tapo app or Home Assistant.' },
+  camera:        { label: 'Camera or doorbell', icon: 'camera', cat: 'other', why: 'Cameras are viewed through their own app or web page.' },
   printer:       { label: 'Printer', icon: 'printer', cat: 'other' },
   nas:           { label: 'NAS / server', icon: 'server', cat: 'other' },
-  router:        { label: 'Router / gateway', icon: 'router', cat: 'other', why: 'Your router’s web page usually lists every connected device, including the ones this scan can’t see.' },
+  router:        { label: 'Router / gateway', icon: 'router', cat: 'other', why: 'Your router’s web page lists every connected device, and most routers can block a device from the Wi-Fi there.' },
   web:           { label: 'Device with a web page', icon: 'globe', cat: 'other' },
   unknown:       { label: 'Unidentified device', icon: 'question', cat: 'other', why: 'This address answered, but it didn’t reveal what it is. It may be a phone, computer, TV or smart-home gadget. If you know what it is, set the type under Settings.' },
 };
@@ -442,7 +488,10 @@ const TYPES = {
 const EXTRA_PORTS = [8080, 8008, 8060, 1400, 8123, 32400, 8096, 8001, 1925, 631, 7000, 5000, 49153];
 const SILENT_PORTS = [9999]; // non-web services that accept a connection and then say nothing
 const WEB_LINKS = { 80: ['Open web page', '/'], 443: ['Open web page (https)', '/'], 8080: ['Open port 8080', '/'], 8123: ['Open Home Assistant', '/'], 32400: ['Open Plex', '/web'], 8096: ['Open Jellyfin', '/'], 631: ['Printer settings', '/'], 5000: ['Open port 5000', '/'] };
-const PORT_NAMES = { 80: 'web', 443: 'https', 8080: '8080', 8008: 'cast', 8060: 'roku', 1400: 'sonos', 8123: 'home-assistant', 32400: 'plex', 8096: 'jellyfin', 8001: 'samsung', 1925: 'jointspace', 631: 'ipp', 7000: 'airplay', 5000: '5000', 49153: 'upnp', 9999: 'kasa?' };
+const PORT_NAMES = { 22: 'ssh', 53: 'dns', 80: 'web', 139: 'netbios', 443: 'https', 445: 'file sharing', 548: 'afp', 554: 'video stream', 631: 'ipp', 1400: 'sonos', 1883: 'mqtt', 1925: 'jointspace', 1926: 'jointspace', 3389: 'remote desktop', 5000: '5000', 6053: 'esphome', 7000: 'airplay', 8001: 'samsung', 8002: 'samsung', 8008: 'cast', 8009: 'cast', 8060: 'roku', 8080: '8080', 8096: 'jellyfin', 8123: 'home-assistant', 9100: 'printing', 9999: 'kasa', 32400: 'plex', 49153: 'upnp', 55443: 'yeelight', 62078: 'apple sync' };
+const CARD_PORTS = new Set([554, 631, 1400, 1925, 5000, 7000, 8001, 8008, 8060, 8096, 8123, 9100, 9999, 32400, 49153, 55443]);
+// Ports that only repeat what the card already says (a Kasa plug's "kasa" port), so they aren't shown as tags.
+const PORT_TYPE = { 631: 'printer', 1400: 'sonos', 1925: 'philipstv', 7000: 'airplay', 8001: 'samsung', 8008: 'cast', 8060: 'roku', 8096: 'jellyfin', 8123: 'homeassistant', 9100: 'printer', 9999: 'kasa', 32400: 'plex', 55443: 'yeelight' };
 
 /* ---------------------------------------------------------------- storage */
 const STORE_KEY = 'home-network-devices.v1';
@@ -613,6 +662,7 @@ async function fingerprint(ip, sc, refusesFast) {
 }
 
 async function startScan() {
+  if (helper.on) return helperScan();
   if (scan) { stopScan(); return; }
   const prefix = $('#subnet').value.trim().replace(/\.$/, '');
   if (!/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.test(prefix) || prefix.split('.').some(o => +o > 255)) {
@@ -695,6 +745,16 @@ function stopScan() {
 }
 
 async function rescanOne(ip) {
+  if (helper.on) {
+    try {
+      const r = await hapi('check', { ip });
+      if (r.device) { applyHelperDevice(r.device); toast('Device updated'); return true; }
+      const d = store.devices[ip];
+      if (d) upsert(ip, { stale: !d.manual });
+      toast(`${ip} didn’t answer`, 'err');
+      return false;
+    } catch (e) { toast(e.message, 'err'); return false; }
+  }
   const sc = { cancelled: false, master: new AbortController(), timeout: Math.max(scanSettings().timeout, 2000) };
   const r = await discover(ip, sc);
   const d = store.devices[ip];
@@ -767,9 +827,10 @@ async function detectNetwork() {
 /* ---------------------------------------------------------------- list rendering */
 const FILTERS = [
   ['all', 'All', () => true],
-  ['ctl', 'Controllable', d => typeInfo(d).ctl],
+  ['ctl', 'Controllable', d => ctlOf(typeInfo(d))],
   ['light', 'Lights & plugs', d => typeInfo(d).cat === 'light'],
   ['media', 'TV & audio', d => typeInfo(d).cat === 'media'],
+  ['personal', 'Phones & computers', d => typeInfo(d).cat === 'personal'],
   ['other', 'Other', d => typeInfo(d).cat === 'other'],
 ];
 let activeFilter = 'all';
@@ -797,8 +858,8 @@ function render() {
     el('button', { class: 'chip', type: 'button', 'aria-pressed': String(key === activeFilter), onclick: () => { activeFilter = key; render(); } },
       label, el('span', { class: 'n' }, all.filter(fn).length))));
 
-  const list = all.filter(f[2]).filter(d => !q || [displayName(d), d.ip, typeInfo(d).label, d.model || ''].join(' ').toLowerCase().includes(q));
-  const ctl = all.filter(d => typeInfo(d).ctl).length;
+  const list = all.filter(f[2]).filter(d => !q || [displayName(d), d.ip, typeInfo(d).label, d.model, d.vendor, d.hostname, d.mac].filter(Boolean).join(' ').toLowerCase().includes(q));
+  const ctl = all.filter(d => ctlOf(typeInfo(d))).length;
   $('#summary').textContent = all.length ? `${all.length} device${all.length === 1 ? '' : 's'} · ${ctl} controllable from this page` : '';
 
   const grid = $('#grid');
@@ -817,21 +878,22 @@ function render() {
 function card(d) {
   const t = typeInfo(d);
   const conf = d.stale ? el('span', { class: 'tag warn' }, 'Not found in last scan')
+    : d.conf === 'online' ? el('span', { class: 'tag ok' }, 'Online')
     : d.conf === 'confirmed' ? el('span', { class: 'tag ok' }, 'Confirmed')
     : d.conf === 'manual' ? el('span', { class: 'tag' }, 'Added by you')
     : el('span', { class: 'tag' }, 'Probably there');
-  const ports = (d.ports || []).filter(p => p !== 80 && p !== 443).map(p => el('span', { class: 'tag' }, PORT_NAMES[p] || p));
+  const ports = (d.ports || []).filter(p => CARD_PORTS.has(p) && PORT_TYPE[p] !== typeOf(d)).slice(0, 3).map(p => el('span', { class: 'tag' }, PORT_NAMES[p] || p));
   const web = webPorts(d)[0];
   return el('article', { class: 'card' + (d.stale ? ' stale' : '') },
     el('div', { class: 'card-head' },
       el('div', { class: `ico c-${t.cat}`, html: ICONS[t.icon], 'aria-hidden': 'true' }),
       el('div', { class: 'card-title' },
         el('div', { class: 'name', title: displayName(d) }, displayName(d)),
-        (() => { const sub = d.model && d.model !== displayName(d) ? d.model : displayName(d) !== t.label.replace(/ \(possible\)$/, '') ? t.label : null;
+        (() => { const sub = d.model && d.model !== displayName(d) ? d.model : displayName(d) !== t.label.replace(/ \(possible\)$/, '') ? t.label : (d.vendor || null);
           return sub ? el('div', { class: 'sub', title: sub }, sub) : null; })())),
-    el('div', { class: 'meta' }, el('span', { class: 'tag mono' }, d.ip), conf, t.ctl ? el('span', { class: 'tag acc' }, 'Controllable') : null, ports),
+    el('div', { class: 'meta' }, el('span', { class: 'tag mono' }, d.ip), d.self ? el('span', { class: 'tag acc' }, 'This computer') : null, conf, ctlOf(t) ? el('span', { class: 'tag acc' }, 'Controllable') : null, ports),
     el('div', { class: 'card-actions' },
-      el('button', { class: 'btn sm' + (t.ctl ? ' primary' : ''), type: 'button', onclick: () => openDevice(d.ip) }, t.ctl ? 'Control' : 'Details'),
+      el('button', { class: 'btn sm' + (ctlOf(t) ? ' primary' : ''), type: 'button', onclick: () => openDevice(d.ip) }, ctlOf(t) ? 'Control' : 'Details'),
       QUICK[typeOf(d)] ? el('button', { class: 'btn sm', type: 'button', onclick: () => QUICK[typeOf(d)](d) }, 'Toggle on/off') : null,
       web ? el('a', { class: 'btn sm', href: webUrl(d.ip, web), target: '_blank', rel: 'noopener noreferrer' }, 'Open web page') : null));
 }
@@ -1118,6 +1180,108 @@ const CONTROLLERS = {
       note('The power button turns the TV off. A TV that’s off can’t be turned back on from a web page.'));
   },
 
+  async cast(d, box, ctx) {
+    const view = el('div');
+    box.append(view);
+    let busy = false;
+    const call = async (action, value) => {
+      busy = true;
+      try { return (await hapi('cast', { ip: d.ip, action, value })).status; }
+      catch (e) { toast(e.message, 'err'); return null; }
+      finally { busy = false; }
+    };
+    const clock = s => s == null ? null : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    const STATES = { PLAYING: 'Playing', PAUSED: 'Paused', BUFFERING: 'Loading', IDLE: 'Stopped' };
+    const draw = st => {
+      if (!st) { view.replaceChildren(note('Couldn’t reach this Cast device.', 'warn')); return; }
+      const m = st.media, app = st.app;
+      const act = (action, value) => async () => { if (busy) return; const s2 = await call(action, value); if (s2) draw(s2); };
+      const playing = m?.state === 'PLAYING';
+      view.replaceChildren(
+        el('div', { class: 'np' }, app
+          ? [el('b', {}, m?.title || app.text || app.name || 'Something is playing'),
+             [m?.subtitle, app.name, m && (STATES[m.state] || m.state), m?.time != null ? clock(m.time) + (m.duration ? ' / ' + clock(m.duration) : '') : null].filter(Boolean).join(' · ')]
+          : 'Nothing is playing.'),
+        m ? buttonsRow('Playback', [['−10 s', act('seek', -10)], [playing ? 'Pause' : 'Play', act(playing ? 'pause' : 'play')], ['+30 s', act('seek', 30)], ['Next', act('next')]]) : null,
+        app ? buttonsRow('Close what’s playing', [['Stop and close', act('quit')]], 'Ends the video and closes the app on the TV') : null,
+        sliderRow('Volume', 0, 100, st.volume, async v => { const s2 = await call('volume', v); if (s2) draw(s2); }),
+        powerRow('Sound', !st.muted, async on => { const s2 = await call('mute', !on); if (s2) draw(s2); return !!s2; }, null, ['On', 'Muted']),
+        el('div', { class: 'links' }, el('button', { class: 'btn sm', type: 'button', onclick: async () => draw(await call('status')) }, 'Refresh')));
+    };
+    draw(await call('status'));
+    const timer = setInterval(async () => {
+      const a = document.activeElement;
+      if (busy || document.visibilityState !== 'visible' || (view.contains(a) && a.type === 'range')) return;
+      const s2 = await hapi('cast', { ip: d.ip, action: 'status' }).then(r => r.status).catch(() => null);
+      if (s2 && !busy) draw(s2);
+    }, 5000);
+    ctx.cleanup.push(() => clearInterval(timer));
+  },
+
+  async sonos(d, box) {
+    const soap = (svc, action, args = '') => {
+      const urn = `urn:schemas-upnp-org:service:${svc}:1`;
+      const body = `<?xml version="1.0" encoding="utf-8"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body><u:${action} xmlns:u="${urn}"><InstanceID>0</InstanceID>${args}</u:${action}></s:Body></s:Envelope>`;
+      return hapi('proxy', { url: `http://${d.ip}:1400/MediaRenderer/${svc}/Control`, method: 'POST', headers: { 'Content-Type': 'text/xml; charset="utf-8"', SOAPACTION: `"${urn}#${action}"` }, body }).catch(() => null);
+    };
+    const act = async (svc, action, args) => {
+      const r = await soap(svc, action, args);
+      const ok = r?.status === 200;
+      toast(ok ? 'Done' : 'The speaker refused. If it’s grouped with others, control the group’s main speaker.', ok ? '' : 'err');
+      return ok;
+    };
+    const [vol, mute, tr] = await Promise.all([soap('RenderingControl', 'GetVolume', '<Channel>Master</Channel>'), soap('RenderingControl', 'GetMute', '<Channel>Master</Channel>'), soap('AVTransport', 'GetTransportInfo')]);
+    if (vol?.status !== 200) box.append(note('The speaker didn’t answer.', 'warn'));
+    const state = tr?.status === 200 ? xmlTag(tr.body, 'CurrentTransportState') : null;
+    box.append(
+      buttonsRow('Playback', [['Previous', () => act('AVTransport', 'Previous')], ['Play', () => act('AVTransport', 'Play', '<Speed>1</Speed>')], ['Pause', () => act('AVTransport', 'Pause')], ['Next', () => act('AVTransport', 'Next')]],
+        { PLAYING: 'Playing', PAUSED_PLAYBACK: 'Paused', STOPPED: 'Stopped', TRANSITIONING: 'Loading' }[state] || null),
+      sliderRow('Volume', 0, 100, vol?.status === 200 ? +xmlTag(vol.body, 'CurrentVolume') : 20, v => act('RenderingControl', 'SetVolume', `<Channel>Master</Channel><DesiredVolume>${v}</DesiredVolume>`)),
+      powerRow('Sound', mute?.status === 200 ? xmlTag(mute.body, 'CurrentMute') !== '1' : null, on => act('RenderingControl', 'SetMute', `<Channel>Master</Channel><DesiredMute>${on ? 0 : 1}</DesiredMute>`), null, ['On', 'Muted']));
+  },
+
+  async kasa(d, box) {
+    const info = (await kasaCall(d.ip, { system: { get_sysinfo: {} } }))?.system?.get_sysinfo;
+    if (!info) { box.append(note('This Kasa device didn’t answer. Newer Kasa and Tapo devices use an encrypted protocol that this page can’t speak. Use the Kasa or Tapo app.', 'warn')); return; }
+    if (info.alias && !d.name) { d.name = info.alias; save(); scheduleRender(); }
+    const send = async obj => {
+      const r = await kasaCall(d.ip, obj);
+      const ok = !!r && !/"err_code":\s*-?[1-9]/.test(JSON.stringify(r));
+      toast(ok ? 'Done' : 'The device refused the command', ok ? '' : 'err');
+      return ok;
+    };
+    if (/SMARTBULB/i.test(info.mic_type || info.type || '')) {
+      const ls = info.light_state || {};
+      const svc = 'smartlife.iot.smartbulb.lightingservice';
+      box.append(powerRow('Light', 'on_off' in ls ? !!ls.on_off : null, on => send({ [svc]: { transition_light_state: { on_off: on ? 1 : 0 } } })),
+        sliderRow('Brightness', 1, 100, ls.brightness ?? ls.dft_on_state?.brightness ?? 50, v => send({ [svc]: { transition_light_state: { on_off: 1, brightness: v } } })));
+    } else if (Array.isArray(info.children) && info.children.length) {
+      for (const c of info.children) {
+        const id = String(c.id).length <= 2 ? info.deviceId + c.id : c.id;
+        box.append(powerRow(c.alias || `Outlet ${c.id}`, !!c.state, on => send({ context: { child_ids: [id] }, system: { set_relay_state: { state: on ? 1 : 0 } } })));
+      }
+    } else {
+      box.append(powerRow('Power', 'relay_state' in info ? !!info.relay_state : null, on => send({ system: { set_relay_state: { state: on ? 1 : 0 } } }),
+        'Turning it off cuts the power to whatever is plugged in'));
+      if ('brightness' in info) box.append(sliderRow('Brightness', 1, 100, info.brightness, v => send({ 'smartlife.iot.dimmer': { set_brightness: { brightness: v } } })));
+    }
+  },
+
+  async yeelight(d, box) {
+    const p = await yeeCall(d.ip, 'get_prop', ['power', 'bright', 'rgb']);
+    if (!p?.result) { box.append(note('The bulb didn’t answer. Turn on “LAN Control” for this bulb in the Yeelight app, then try again.', 'warn')); return; }
+    const [power, bright, rgb] = p.result;
+    const send = async (method, params) => {
+      const r = await yeeCall(d.ip, method, params);
+      const ok = !!r?.result;
+      toast(ok ? 'Done' : 'The bulb refused the command', ok ? '' : 'err');
+      return ok;
+    };
+    box.append(powerRow('Light', power === 'on', on => send('set_power', [on ? 'on' : 'off', 'smooth', 300])),
+      sliderRow('Brightness', 1, 100, +bright || 50, v => send('set_bright', [v, 'smooth', 300])),
+      colorRow('Color', +rgb ? '#' + (+rgb).toString(16).padStart(6, '0') : '#ffa64d', hex => send('set_rgb', [parseInt(hex.slice(1), 16), 'smooth', 300])));
+  },
+
   philipstv(d, box) {
     const send = key => fire(`http://${d.ip}:1925/1/input/key`, { method: 'POST', body: JSON.stringify({ key }) });
     box.append(remote({ power: 'Standby', source: 'Source', home: 'Home', back: 'Back', up: 'CursorUp', down: 'CursorDown', left: 'CursorLeft', right: 'CursorRight', ok: 'Confirm', rew: 'Rewind', play: 'PlayPause', ff: 'FastForward', info: 'Info', voldown: 'VolumeDown', mute: 'Mute', volup: 'VolumeUp', chdown: 'ChannelStepDown', chup: 'ChannelStepUp' }, send),
@@ -1183,7 +1347,7 @@ function openDevice(ip) {
   const ctx = { cleanup: dlgCleanup, reload: () => openDevice(ip) };
 
   // Controls
-  const ctl = CONTROLLERS[typeOf(d)];
+  const ctl = ctlOf(t) ? CONTROLLERS[typeOf(d)] : null;
   if (ctl) {
     const box = el('div', {}, el('div', { class: 'status' }, 'Loading…'));
     body.append(section('Controls', box));
@@ -1195,21 +1359,33 @@ function openDevice(ip) {
       box.replaceChildren(inner);
     });
   } else if (t.why) {
-    body.append(section('Control', note(t.why)));
+    body.append(section('Control', note(t.why + (t.helperCtl && !helper.on ? HELPER_TIP : ''))));
   }
 
   // Details
   const links = webPorts(d).map(p => el('a', { class: 'btn sm', href: webUrl(d.ip, p), target: '_blank', rel: 'noopener noreferrer' }, WEB_LINKS[p][0]));
   const portsTxt = [...(d.ports || []).map(p => `${p} (${PORT_NAMES[p] || 'web'})`), ...(d.silent || []).map(p => `${p} (${PORT_NAMES[p] || 'other'})`)].join(', ');
+  const status = d.stale ? 'Not found in the last scan' : d.conf === 'online' ? 'Online' : d.conf === 'confirmed' ? 'Confirmed: answered a web request' : d.conf === 'manual' ? 'Added by you' : 'Probably there: answered, but has no web page';
+  const up = d.upnp ? [d.upnp.friendlyName, d.upnp.manufacturer, d.upnp.modelName].filter(Boolean).join(' · ') : '';
   const kv = [
     ['Address', el('span', { class: 'mono' }, d.ip)],
-    ['Status', d.stale ? 'Not found in the last scan' : d.conf === 'confirmed' ? 'Confirmed: answered a web request' : d.conf === 'manual' ? 'Added by you' : 'Probably there: answered, but has no web page'],
+    ['Status', status],
     d.model ? ['Model', d.model] : null,
+    d.vendor || d.randomMac ? ['Maker', d.randomMac ? 'Hidden: the device uses a private Wi-Fi address' : d.vendor] : null,
     d.mac ? ['MAC address', el('span', { class: 'mono' }, d.mac)] : null,
+    d.hostname ? ['Network name', d.hostname] : null,
+    d.bonjour?.length ? ['Bonjour name', d.bonjour.join(', ')] : null,
+    d.services?.length ? ['Announces', d.services.join(', ')] : null,
+    up ? ['UPnP', up] : null,
+    d.title ? ['Web page title', d.title] : null,
     d.fw ? ['Firmware', d.fw] : null,
     ['Open ports', portsTxt || 'None found'],
+    d.seenBy?.length ? ['Found by', d.seenBy.map(x => SEEN_LABELS[x] || x).join(', ')] : null,
     d.lastSeen ? ['Last seen', new Date(d.lastSeen).toLocaleString()] : null,
   ].filter(Boolean);
+  if (helper.on && d.mac && !d.self) links.push(el('button', { class: 'btn sm', type: 'button', title: 'Switches on computers and some TVs that have Wake-on-LAN turned on', onclick: async () => {
+    try { await hapi('wol', { mac: d.mac }); toast('Wake-up signal sent'); } catch (e) { toast(e.message, 'err'); }
+  } }, 'Wake up (Wake-on-LAN)'));
   body.append(section('Details', el('dl', { class: 'kv' }, kv.map(([k, v]) => [el('dt', {}, k), el('dd', {}, v)])), links.length ? el('div', { class: 'links' }, links) : null));
 
   // Settings
@@ -1247,6 +1423,13 @@ function requestTool(d) {
     out.textContent = 'Sending…';
     const m = method.value, u = url.value.trim();
     const body = m === 'GET' ? undefined : bodyIn.value;
+    if (helper.on && /^http:\/\//i.test(u)) {
+      try {
+        const r = await hapi('proxy', { url: u, method: m, body: body ?? null });
+        out.textContent = r.status ? `HTTP ${r.status}\n\n${(r.body || '').slice(0, 6000)}` : (r.error || 'No answer.');
+      } catch (e) { out.textContent = e.message; }
+      return;
+    }
     // One real request only: read the reply if the device allows it, otherwise just report delivery.
     try {
       const r = await fetch(u, { method: m, body, cache: 'no-store', credentials: 'omit' });
@@ -1288,6 +1471,231 @@ function setupAdd() {
   });
 }
 
+/* ---------------------------------------------------------------- helper (wifi-helper.py) */
+const helper = { on: false, net: null };
+const ctlOf = t => !!(t.ctl || (t.helperCtl && helper.on));
+const SEEN_LABELS = { arp: 'network address lookup (ARP)', ping: 'ping', bonjour: 'Bonjour', upnp: 'UPnP', ports: 'open ports', self: 'the computer running the helper' };
+const HELPER_FIELDS = ['type', 'name', 'model', 'mac', 'vendor', 'randomMac', 'hostname', 'services', 'bonjour', 'upnp', 'title', 'seenBy', 'self', 'fw'];
+
+async function hapi(path, body) {
+  const init = body === undefined ? { cache: 'no-store' }
+    : { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json', 'X-Helper': '1' }, body: JSON.stringify(body) };
+  const r = await fetch('/api/' + path, init);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `The helper answered with error ${r.status}`);
+  return j;
+}
+
+function showHelperNet(net) {
+  if (net) helper.net = net;
+  const n = helper.net;
+  if (n) $('#helperNet').textContent = `${n.subnet} · this computer is ${n.ip}${n.gateway ? ' · router ' + n.gateway : ''}`;
+}
+
+async function startHelper() {
+  if (location.protocol !== 'http:' || !['127.0.0.1', 'localhost'].includes(location.hostname)) return;
+  let s;
+  try { s = await hapi('status'); } catch { return; }
+  if (!s.helper) return;
+  helper.on = true;
+  document.body.classList.add('helper');
+  showHelperNet(s.network);
+  scheduleRender();
+  if (s.scanning || s.finishedAt) await helperScan(false);
+}
+
+async function helperScan(start = true) {
+  if (scan) return;
+  scan = { helper: true };
+  const btn = $('#scanBtn');
+  btn.disabled = true;
+  btn.textContent = 'Scanning…';
+  $('#progress').hidden = false;
+  const bar = $('#progress .bar i'), ptext = $('#progress .ptext');
+  try {
+    if (start) await hapi('scan', {});
+    let s;
+    for (;;) {
+      s = await hapi('status');
+      bar.style.width = `${s.progress || 0}%`;
+      ptext.textContent = s.phase || 'Scanning…';
+      if (!s.scanning) break;
+      await sleep(600);
+    }
+    if (s.error) { ptext.textContent = 'The scan failed: ' + s.error; return; }
+    const r = await hapi('devices');
+    showHelperNet(r.network);
+    mergeHelper(r.devices || []);
+    bar.style.width = '100%';
+    const n = (r.devices || []).length;
+    ptext.textContent = `Done · ${n} device${n === 1 ? '' : 's'} on your network${r.hint ? ' · ' + r.hint : ''}`;
+  } catch {
+    ptext.textContent = 'Lost contact with the helper. Is its window still open?';
+  } finally {
+    scan = null;
+    btn.disabled = false;
+    btn.textContent = 'Scan network';
+  }
+}
+
+function applyHelperDevice(h) {
+  const prev = store.devices[h.ip];
+  const replaced = !!(prev && prev.mac && h.mac && prev.mac !== h.mac); // the address now belongs to a different device
+  const patch = { stale: false, lastSeen: Date.now(), conf: 'online', ports: h.ports || [], silent: [] };
+  for (const k of HELPER_FIELDS) patch[k] = h[k] ?? null;
+  patch.info = Object.assign({}, replaced ? {} : prev?.info, h.info || {});
+  if (replaced) Object.assign(patch, { customName: null, typeOverride: null, manual: false });
+  upsert(h.ip, patch);
+}
+
+function mergeHelper(list) {
+  const seen = new Set(list.map(h => h.ip));
+  list.forEach(applyHelperDevice);
+  for (const d of Object.values(store.devices)) if (!seen.has(d.ip) && !d.manual) d.stale = true;
+  save();
+  scheduleRender();
+}
+
+const b64 = u8 => { let s = ''; u8.forEach(c => { s += String.fromCharCode(c); }); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+function kasaEncrypt(text) {
+  const b = new TextEncoder().encode(text);
+  const out = new Uint8Array(4 + b.length);
+  new DataView(out.buffer).setUint32(0, b.length);
+  let k = 171;
+  b.forEach((c, i) => { k ^= c; out[4 + i] = k; });
+  return out;
+}
+function kasaDecrypt(u8) {
+  let k = 171;
+  const out = new Uint8Array(u8.length);
+  u8.forEach((c, i) => { out[i] = c ^ k; k = c; });
+  return new TextDecoder().decode(out);
+}
+async function kasaCall(ip, obj) {
+  try {
+    const r = await hapi('tcp', { host: ip, port: 9999, data: b64(kasaEncrypt(JSON.stringify(obj))), read: 'length-prefixed', timeout: 3 });
+    return r.ok && r.data ? JSON.parse(kasaDecrypt(unb64(r.data))) : null;
+  } catch { return null; }
+}
+async function yeeCall(ip, method, params) {
+  try {
+    const r = await hapi('tcp', { host: ip, port: 55443, data: b64(new TextEncoder().encode(JSON.stringify({ id: 1, method, params }) + '\r\n')), read: 'line', timeout: 3 });
+    if (!r.ok || !r.data) return null;
+    return new TextDecoder().decode(unb64(r.data)).split(/\r?\n/).map(l => { try { return JSON.parse(l); } catch { return null; } }).find(l => l && l.id === 1) || null;
+  } catch { return null; }
+}
+
+/* ---------------------------------------------------------------- Bluetooth (Web Bluetooth, Chrome and Edge) */
+// LED strip controllers whose commands are publicly documented. Anything else can be connected and read, not controlled.
+const BLE_LED = [
+  { kind: 'ELK-BLEDOM', service: 0xfff0, char: 0xfff3, brightMax: 100,
+    on: [0x7e, 0x00, 0x04, 0xf0, 0x00, 0x01, 0xff, 0x00, 0xef], off: [0x7e, 0x00, 0x04, 0x00, 0x00, 0x00, 0xff, 0x00, 0xef],
+    color: (r, g, b) => [0x7e, 0x00, 0x05, 0x03, r, g, b, 0x00, 0xef], bright: v => [0x7e, 0x00, 0x01, v, 0x00, 0x00, 0x00, 0x00, 0xef] },
+  { kind: 'Triones', service: 0xffd5, char: 0xffd9,
+    on: [0xcc, 0x23, 0x33], off: [0xcc, 0x24, 0x33], color: (r, g, b) => [0x56, r, g, b, 0x00, 0xf0, 0xaa], bright: null },
+];
+const BLE_SERVICES = ['battery_service', 'device_information', ...BLE_LED.map(p => p.service)];
+const BLE = { list: [] };
+
+async function addBluetooth() {
+  if (!navigator.bluetooth || !window.isSecureContext) {
+    toast('This browser can’t use Bluetooth from web pages. Use Chrome or Edge on Windows, Mac, ChromeOS or Android.', 'err');
+    return;
+  }
+  if (navigator.bluetooth.getAvailability && !(await navigator.bluetooth.getAvailability().catch(() => true))) {
+    toast('Bluetooth is off, or this computer has no Bluetooth.', 'err');
+    return;
+  }
+  let device;
+  try {
+    device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: BLE_SERVICES });
+  } catch (e) {
+    if (e.name !== 'NotFoundError') toast('Bluetooth: ' + e.message, 'err'); // NotFoundError = the list was closed
+    return;
+  }
+  let entry = BLE.list.find(x => x.device.id === device.id);
+  if (!entry) { entry = { device, info: {}, status: 'Connecting…' }; BLE.list.push(entry); }
+  renderBle();
+  $('#bleSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  await connectBle(entry);
+}
+
+async function connectBle(entry) {
+  const dev = entry.device;
+  entry.status = 'Connecting…';
+  renderBle();
+  try {
+    const server = await dev.gatt.connect();
+    dev.ongattserverdisconnected = () => { entry.status = 'Disconnected'; entry.led = null; renderBle(); };
+    const read = async (service, chars) => {
+      try {
+        const s = await server.getPrimaryService(service);
+        for (const [key, ch] of chars) {
+          try { entry.info[key] = await (await s.getCharacteristic(ch)).readValue(); } catch {}
+        }
+      } catch {}
+    };
+    await read('battery_service', [['battery', 'battery_level']]);
+    if (entry.info.battery instanceof DataView) entry.info.battery = entry.info.battery.getUint8(0);
+    await read('device_information', [['maker', 'manufacturer_name_string'], ['model', 'model_number_string'], ['firmware', 'firmware_revision_string']]);
+    for (const k of ['maker', 'model', 'firmware']) {
+      if (entry.info[k] instanceof DataView) entry.info[k] = new TextDecoder().decode(entry.info[k]).replace(/\0+$/, '').trim() || null;
+    }
+    entry.led = null;
+    for (const p of BLE_LED) {
+      try { entry.led = { p, char: await (await server.getPrimaryService(p.service)).getCharacteristic(p.char) }; break; } catch {}
+    }
+    entry.status = entry.led ? 'Connected · LED controller' : 'Connected';
+  } catch (e) {
+    entry.status = 'Couldn’t connect: ' + e.message;
+  }
+  renderBle();
+}
+
+async function bleWrite(entry, bytes) {
+  try {
+    const c = entry.led.char, data = new Uint8Array(bytes);
+    if (c.properties?.writeWithoutResponse && c.writeValueWithoutResponse) await c.writeValueWithoutResponse(data);
+    else await c.writeValue(data);
+    return true;
+  } catch (e) {
+    toast('Bluetooth: ' + e.message, 'err');
+    return false;
+  }
+}
+
+function renderBle() {
+  $('#bleSection').hidden = !BLE.list.length;
+  $('#bleGrid').replaceChildren(...BLE.list.map(bleCard));
+}
+
+function bleCard(e) {
+  const dev = e.device, i = e.info, connected = !!dev.gatt?.connected;
+  const tags = [typeof i.battery === 'number' ? `Battery ${i.battery}%` : null, i.maker, i.model, i.firmware ? 'Firmware ' + i.firmware : null].filter(Boolean);
+  let controls = null;
+  if (connected && e.led) {
+    const p = e.led.p;
+    controls = el('div', {}, powerRow('Power', null, on => bleWrite(e, on ? p.on : p.off)),
+      colorRow('Color', '#ff8040', hex => bleWrite(e, p.color(...hexRgb(hex)))),
+      p.bright ? sliderRow('Brightness', 1, p.brightMax, Math.round(p.brightMax / 2), v => bleWrite(e, p.bright(v))) : null);
+  } else if (connected) {
+    controls = note('Connected, but this device uses private commands that this page doesn’t know, so it can only show the details above.');
+  }
+  return el('article', { class: 'card' },
+    el('div', { class: 'card-head' },
+      el('div', { class: 'ico c-other', html: ICONS.bt, 'aria-hidden': 'true' }),
+      el('div', { class: 'card-title' }, el('div', { class: 'name' }, dev.name || 'Unnamed Bluetooth device'), el('div', { class: 'sub' }, e.status))),
+    tags.length ? el('div', { class: 'meta' }, tags.map(t => el('span', { class: 'tag' }, t))) : null,
+    controls,
+    el('div', { class: 'card-actions' },
+      connected
+        ? el('button', { class: 'btn sm', type: 'button', onclick: () => dev.gatt.disconnect() }, 'Disconnect')
+        : el('button', { class: 'btn sm primary', type: 'button', onclick: () => connectBle(e) }, 'Connect'),
+      el('button', { class: 'btn sm', type: 'button', onclick: () => { try { dev.gatt.disconnect(); } catch {} BLE.list = BLE.list.filter(x => x !== e); renderBle(); } }, 'Remove')));
+}
+
 /* ---------------------------------------------------------------- init */
 function init() {
   if (location.protocol === 'https:') $('#httpsWarn').hidden = false;
@@ -1327,7 +1735,9 @@ function init() {
   });
 
   setupAdd();
+  $('#btBtn').addEventListener('click', addBluetooth);
   render();
+  startHelper();
 }
 init();
 </script>
