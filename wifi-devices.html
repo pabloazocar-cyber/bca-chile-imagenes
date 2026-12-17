@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Network Devices</title>
+<style>
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --surface-2:#eef0f3; --border:#dfe3e8; --text:#14171c; --muted:#5d6675;
+  --accent:#2457d6; --accent-soft:#e7eefc; --accent-ink:#ffffff;
+  --ok:#15803d; --ok-soft:#e3f4e8; --warn:#a15c07; --warn-soft:#fdf1dc; --danger:#c62828; --danger-soft:#fbe6e6;
+  --c-light:#b7791f; --c-light-bg:#fdf3e1; --c-media:#7c3aed; --c-media-bg:#f1eafe; --c-other:#2b6cb0; --c-other-bg:#e6effa;
+  --radius:12px; --shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.07);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0e1014; --surface:#161920; --surface-2:#1f232b; --border:#2a303a; --text:#e7e9ee; --muted:#98a1b0;
+    --accent:#6b93ff; --accent-soft:#1d2840; --accent-ink:#0b1020;
+    --ok:#4ade80; --ok-soft:#13291b; --warn:#fbbf24; --warn-soft:#2d2410; --danger:#f87171; --danger-soft:#2f1617;
+    --c-light:#f2c057; --c-light-bg:#2d2412; --c-media:#b69cff; --c-media-bg:#231c38; --c-other:#7fb2ee; --c-other-bg:#15233a;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)} .small{font-size:13px}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+main{max-width:1180px;margin:0 auto;padding:0 20px 48px}
+
+/* header */
+.top{max-width:1180px;margin:0 auto;padding:28px 20px 18px;display:flex;align-items:center;gap:14px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.logo svg{width:26px;height:26px}
+.top h1{font-size:22px;line-height:1.2;margin:0;letter-spacing:-.01em}
+.top p{margin:2px 0 0}
+
+/* panels */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.banner{border-radius:var(--radius);padding:12px 14px;margin-bottom:14px;border:1px solid transparent}
+.banner.warn{background:var(--warn-soft);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 30%,transparent)}
+.banner b{font-weight:600}
+
+.scan-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;justify-content:space-between}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+.field > span{font-weight:500}
+input[type=text],input[type=number],input[type=search],select,textarea,.subnet input{
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;min-height:38px;outline:none;color:var(--text)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.subnet{display:flex;align-items:center;gap:6px;color:var(--text)}
+.subnet #subnet{width:150px}
+.subnet .num{width:74px}
+.scan-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.btn{appearance:none;border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:8px 14px;min-height:38px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--text);white-space:nowrap}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--danger)}
+.btn.sm{min-height:32px;padding:5px 10px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+#detectOut{margin-top:12px}
+#detectOut:empty{display:none}
+.chip{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;color:var(--text)}
+.chip:hover{background:var(--surface-2)}
+.chip[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.chip .n{opacity:.65;margin-left:4px}
+
+details.adv{margin-top:14px}
+details.adv summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:500;width:max-content}
+.adv-grid{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+.adv-grid input{width:170px}
+
+.progress{margin-top:16px}
+.bar{height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.ptext{margin-top:6px}
+
+/* toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:22px 0 10px}
+.tool-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#search{width:220px}
+.menu{position:relative}
+.menu summary{list-style:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu-list{position:absolute;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;min-width:220px;z-index:20;display:flex;flex-direction:column}
+.menu-list button{background:none;border:0;text-align:left;padding:8px 10px;border-radius:6px;cursor:pointer}
+.menu-list button:hover{background:var(--surface-2)}
+#summary{margin:0 0 12px}
+
+/* grid + cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.stale{opacity:.55}
+.card-head{display:flex;gap:12px;align-items:flex-start}
+.ico{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none}
+.ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.c-light{background:var(--c-light-bg);color:var(--c-light)}
+.c-media{background:var(--c-media-bg);color:var(--c-media)}
+.c-other{background:var(--c-other-bg);color:var(--c-other)}
+.card-title{min-width:0;flex:1}
+.card-title .name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-title .sub{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}
+.tag{border-radius:6px;padding:2px 7px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.acc{background:var(--accent-soft);color:var(--accent)}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+
+.empty{grid-column:1/-1;text-align:center;padding:48px 20px;border:1px dashed var(--border);border-radius:var(--radius);color:var(--muted)}
+.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:4px}
+
+/* about */
+.about{margin-top:28px}
+.about summary{cursor:pointer;font-weight:600}
+.about ul{margin:12px 0 0;padding-left:20px}
+.about li{margin:6px 0}
+
+/* dialog */
+dialog{border:1px solid var(--border);border-radius:16px;padding:0;background:var(--surface);color:var(--text);width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 40px);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(10,12,16,.45)}
+.dlg-head{display:flex;gap:12px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:2}
+.dlg-head h2{font-size:17px;margin:0;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dlg-head .sub{font-size:13px;color:var(--muted)}
+.dlg-head > div:nth-child(2){min-width:0;flex:1}
+.icon-btn{border:0;background:none;width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:22px;line-height:1;color:var(--muted)}
+.icon-btn:hover{background:var(--surface-2)}
+.dlg-body{padding:6px 18px 18px}
+.sect{padding:14px 0;border-bottom:1px solid var(--border)}
+.sect:last-child{border-bottom:0}
+.sect h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px;font-weight:600}
+.sect h4{font-size:13px;margin:14px 0 6px;color:var(--muted);font-weight:600}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:7px 0;min-height:42px}
+.row > .lbl{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis}
+.row > .lbl small{display:block;color:var(--muted);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;flex:none}
+.seg button{border:0;background:var(--surface);padding:6px 14px;cursor:pointer;min-height:34px;font-weight:500}
+.seg button + button{border-left:1px solid var(--border)}
+.seg button:hover{background:var(--surface-2)}
+.seg button.active{background:var(--accent);color:var(--accent-ink)}
+.row input[type=range]{flex:1;max-width:240px;accent-color:var(--accent)}
+.row .val{width:40px;text-align:right;font-size:13px;color:var(--muted)}
+.row input[type=color]{width:52px;height:34px;border:1px solid var(--border);border-radius:8px;background:none;padding:2px;cursor:pointer}
+.row select{max-width:240px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.note{font-size:13px;color:var(--muted);background:var(--surface-2);border-radius:8px;padding:10px 12px;margin:8px 0}
+.note.warn{background:var(--warn-soft);color:var(--warn)}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:14px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;word-break:break-word}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.form-grid{display:grid;gap:12px}
+.form-grid .field input,.form-grid .field select{width:100%}
+.inline{display:flex;gap:8px;align-items:center}
+.inline input{flex:1;min-width:0}
+pre.out{background:var(--surface-2);border-radius:8px;padding:10px;font-size:12px;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:10px 0 0}
+pre.out:empty{display:none}
+.status{font-size:13px;color:var(--muted);margin:8px 0}
+
+/* remote */
+.remote{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0}
+.r-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:6px}
+.rbtn{min-width:56px;height:44px;border-radius:10px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-weight:600;padding:0 12px;transition:transform .08s,background .15s}
+.dpad .rbtn{height:56px;width:56px;padding:0}
+.rbtn:hover{background:var(--surface-2)}
+.rbtn.hit{transform:scale(.94);background:var(--accent-soft);border-color:var(--accent)}
+.rbtn.okb{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);border-radius:50%}
+.rbtn.pwr{color:var(--danger)}
+
+/* toasts */
+#toasts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:100;pointer-events:none;align-items:center}
+.toast{background:var(--text);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.2);transition:opacity .3s,transform .3s}
+.toast.err{background:var(--danger);color:#fff}
+.toast.out{opacity:0;transform:translateY(6px)}
+
+@media (max-width:640px){
+  .scan-row{align-items:stretch}
+  .scan-row > .field{width:100%}
+  .subnet #subnet{flex:2;width:auto;min-width:0}
+  .subnet .num{flex:1;width:auto;min-width:0}
+  .scan-actions{width:100%} .scan-actions .btn{flex:1}
+  #search{width:100%} .tool-right{width:100%} .tool-right #search{flex:1}
+  .kv{grid-template-columns:96px 1fr}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5 12.6a10 10 0 0 1 14 0"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M12 20h.01"/></svg></div>
+  <div>
+    <h1>Home Network Devices</h1>
+    <p class="muted">Find devices on your Wi-Fi and control the ones that allow it.</p>
+  </div>
+</header>
+
+<main>
+  <div id="httpsWarn" class="banner warn" hidden>
+    <b>This page is loaded from a website over HTTPS.</b> Browsers block HTTPS pages from talking to devices on your network. Save this file to your computer and open it from there (double-click it).
+  </div>
+
+  <section class="panel">
+    <div class="scan-row">
+      <div class="field">
+        <span id="netLbl">Network to scan</span>
+        <div class="subnet" role="group" aria-labelledby="netLbl">
+          <input id="subnet" type="text" class="mono" value="192.168.1" spellcheck="false" autocomplete="off" aria-label="First three parts of the network address, for example 192.168.1">
+          <span class="mono muted">.</span>
+          <input id="from" type="number" class="mono num" min="1" max="254" value="1" aria-label="First address">
+          <span class="muted">to</span>
+          <input id="to" type="number" class="mono num" min="1" max="254" value="254" aria-label="Last address">
+        </div>
+      </div>
+      <div class="scan-actions">
+        <button id="detectBtn" class="btn" type="button">Find my network</button>
+        <button id="scanBtn" class="btn primary" type="button">Scan network</button>
+      </div>
+    </div>
+    <div id="detectOut" class="chips" aria-live="polite"></div>
+    <details class="adv">
+      <summary>Scan settings</summary>
+      <div class="adv-grid">
+        <label class="field"><span>Wait per address (ms)</span><input id="timeout" type="number" min="300" max="10000" step="100" value="2000"></label>
+        <label class="field"><span>Addresses checked at once</span><input id="parallel" type="number" min="4" max="128" value="48"></label>
+      </div>
+      <p class="muted small">Missing devices? Raise the wait time — sleepy Wi-Fi devices can be slow to answer. Lower it for a quicker scan.</p>
+    </details>
+    <div id="progress" class="progress" hidden>
+      <div class="bar"><i></i></div>
+      <div class="ptext muted small" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="toolbar">
+    <div class="chips" id="filters"></div>
+    <div class="tool-right">
+      <input id="search" type="search" placeholder="Search name, IP or type" aria-label="Search devices">
+      <button id="addBtn" class="btn" type="button">Add device</button>
+      <details class="menu" id="moreMenu">
+        <summary class="btn" aria-label="More actions">More</summary>
+        <div class="menu-list">
+          <button type="button" data-act="export">Export device list (JSON)</button>
+          <button type="button" data-act="prune">Remove devices not found</button>
+          <button type="button" data-act="reset">Forget everything</button>
+        </div>
+      </details>
+    </div>
+  </section>
+  <div id="summary" class="muted small"></div>
+  <section id="grid" class="grid" aria-live="polite"></section>
+
+  <details class="panel about">
+    <summary>How this works, and what it can't do</summary>
+    <ul class="muted">
+      <li><b>No app, no server.</b> Everything runs in this page. It doesn't send anything to the internet; names and pairing keys are saved in this browser only.</li>
+      <li><b>How devices are found.</b> Web pages aren't allowed to read your router's device list or use discovery protocols (ARP, Bonjour/mDNS, UPnP). So this page checks every address in the range (for example 192.168.1.1–254) and times which ones answer. A quick answer means something is there.</li>
+      <li><b>Some devices stay hidden.</b> Phones, laptops with a firewall and sleeping gadgets often ignore unexpected connections, so they may not show up. For a complete list, open your router's "connected devices" page. It usually shows up here as the Router card.</li>
+      <li><b>“Confirmed”</b> means the device answered a web request. <b>“Probably there”</b> means it answered but refused the connection. Rescanning the same range within about 20 seconds can cause false “Probably there” entries on macOS.</li>
+      <li><b>Can be controlled from here:</b> WLED, Shelly, Tasmota, ESPHome, Philips Hue (via the bridge), Roku, Samsung Smart TVs (2016 and newer) and older Philips TVs (2011–2015).</li>
+      <li><b>Found, but need their own app:</b> Google Cast/Nest, Sonos, AirPlay, TP-Link Kasa/Tapo, Tuya/Smart Life, Wemo, Yeelight, cameras. These use protocols a web page can't speak. A device with its own web page gets an “Open web page” button.</li>
+      <li><b>Wrong or unknown type?</b> Open the device and change its type under Settings. For example, Tasmota devices hide their identity from web pages, so set those by hand.</li>
+      <li><b>Open this file directly</b> from your computer (double-click it). If your browser asks whether this page may access devices on your local network, choose Allow.</li>
+      <li>Only scan networks you own or have permission to scan.</li>
+    </ul>
+  </details>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <div class="dlg-head">
+    <div class="ico" id="dlgIco"></div>
+    <div><h2 id="dlgTitle"></h2><div class="sub" id="dlgSub"></div></div>
+    <button class="icon-btn" type="button" id="dlgClose" aria-label="Close">×</button>
+  </div>
+  <div class="dlg-body" id="dlgBody"></div>
+</dialog>
+
+<dialog id="addDlg" aria-labelledby="addTitle">
+  <form method="dialog" id="addForm">
+    <div class="dlg-head">
+      <div><h2 id="addTitle">Add a device</h2><div class="sub">For devices the scan missed, or to set a type yourself.</div></div>
+      <button class="icon-btn" type="button" id="addClose" aria-label="Close">×</button>
+    </div>
+    <div class="dlg-body">
+      <div class="form-grid" style="padding-top:14px">
+        <label class="field"><span>IP address</span><input id="addIp" type="text" class="mono" placeholder="192.168.1.50" required pattern="^(\d{1,3}\.){3}\d{1,3}$"></label>
+        <label class="field"><span>Type</span><select id="addType"></select></label>
+        <label class="field"><span>Name (optional)</span><input id="addName" type="text" placeholder="Living room lamp"></label>
+        <div class="inline" style="justify-content:flex-end"><button class="btn primary" type="submit" value="add">Add device</button></div>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+/* ---------------------------------------------------------------- helpers */
+const $ = (s, r = document) => r.querySelector(s);
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v;
+    else if (k === 'html') n.innerHTML = v;
+    else if (k.startsWith('on') && typeof v === 'function') n.addEventListener(k.slice(2), v);
+    else if (k in n && typeof v !== 'string') n[k] = v;
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(Infinity)) {
+    if (c == null || c === false) continue;
+    n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return n;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ipNum = ip => ip.split('.').reduce((a, b) => a * 256 + (+b), 0);
+const isIp = s => /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.test(s) && s.split('.').every(o => +o <= 255);
+const isPrivate = ip => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip);
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const fmtMac = m => (m && /^[0-9a-f]{12}$/i.test(m)) ? m.match(/../g).join(':').toUpperCase() : (m || null);
+const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const rgbHex = a => '#' + a.slice(0, 3).map(v => clamp(+v || 0, 0, 255).toString(16).padStart(2, '0')).join('');
+const xmlTag = (x, t) => { const m = x && x.match(new RegExp(`<${t}>([^<]*)</${t}>`)); return m ? m[1].replace(/&amp;/g, '&').replace(/&apos;/g, "'").replace(/&quot;/g, '"').trim() || null : null; };
+
+function toast(msg, kind = '') {
+  const t = el('div', { class: 'toast ' + kind }, msg);
+  $('#toasts').append(t);
+  setTimeout(() => t.classList.add('out'), 2200);
+  setTimeout(() => t.remove(), 2600);
+}
+
+/* ---------------------------------------------------------------- network primitives */
+
+// Knock on a URL without reading it. Returns open (a web server answered),
+// closed (connection refused / failed quickly — but something is there), or timeout (nobody).
+async function probe(url, timeout, master) {
+  const ctrl = new AbortController();
+  const stop = () => ctrl.abort();
+  master && master.addEventListener('abort', stop);
+  const timer = setTimeout(stop, timeout);
+  const t0 = performance.now();
+  try {
+    await fetch(url, { mode: 'no-cors', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctrl.signal });
+    return { s: 'open', ms: performance.now() - t0 };
+  } catch {
+    return { s: ctrl.signal.aborted ? 'timeout' : 'closed', ms: performance.now() - t0 };
+  } finally {
+    clearTimeout(timer);
+    master && master.removeEventListener('abort', stop);
+  }
+}
+
+// Read a reply (only works when the device allows cross-site reads, i.e. sends CORS headers).
+async function getText(url, timeout = 2500, init = {}) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeout);
+  try {
+    const r = await fetch(url, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctrl.signal, ...init });
+    if (!r.ok) return null;
+    return await r.text();
+  } catch { return null; } finally { clearTimeout(timer); }
+}
+async function getJSON(url, timeout, init) {
+  const t = await getText(url, timeout, init);
+  if (t == null) return null;
+  try { return JSON.parse(t); } catch { return null; }
+}
+
+// Send a command without needing to read the reply. Resolves true if the device answered at all.
+async function fire(url, { method = 'GET', body } = {}) {
+  try {
+    await fetch(url, { mode: 'no-cors', method, body, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
+    return true;
+  } catch { return false; }
+}
+async function cmd(url, opts) {
+  const ok = await fire(url, opts);
+  toast(ok ? 'Sent' : 'The device didn’t answer', ok ? '' : 'err');
+  return ok;
+}
+
+function limiter(n) {
+  let active = 0; const q = [];
+  const next = () => {
+    if (active >= n || !q.length) return;
+    active++;
+    const { fn, res, rej } = q.shift();
+    Promise.resolve().then(fn).then(res, rej).finally(() => { active--; next(); });
+  };
+  return fn => new Promise((res, rej) => { q.push({ fn, res, rej }); next(); });
+}
+
+/* ---------------------------------------------------------------- device catalogue */
+const ICONS = {
+  bulb: '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>',
+  plug: '<svg viewBox="0 0 24 24"><path d="M9 3v5M15 3v5"/><path d="M6 8h12v3a6 6 0 0 1-12 0V8z"/><path d="M12 17v4"/></svg>',
+  chip: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>',
+  hub: '<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>',
+  tv: '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg>',
+  speaker: '<svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><circle cx="12" cy="14" r="4"/><path d="M12 6.5h.01"/></svg>',
+  server: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></svg>',
+  printer: '<svg viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="2" y="9" width="20" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>',
+  router: '<svg viewBox="0 0 24 24"><rect x="2" y="13" width="20" height="7" rx="2"/><path d="M6 16.5h.01M10 16.5h.01"/><path d="M6 13l-1.5-8M18 13l1.5-8"/></svg>',
+  globe: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>',
+  question: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.6M12 17h.01"/></svg>',
+};
+
+const TYPES = {
+  wled:          { label: 'WLED light strip', icon: 'bulb', cat: 'light', ctl: true },
+  shelly:        { label: 'Shelly switch / dimmer', icon: 'plug', cat: 'light', ctl: true },
+  tasmota:       { label: 'Tasmota device', icon: 'plug', cat: 'light', ctl: true },
+  esphome:       { label: 'ESPHome device', icon: 'chip', cat: 'light', ctl: true },
+  hue:           { label: 'Philips Hue Bridge', icon: 'hub', cat: 'light', ctl: true },
+  roku:          { label: 'Roku player / TV', icon: 'tv', cat: 'media', ctl: true },
+  samsung:       { label: 'Samsung Smart TV', icon: 'tv', cat: 'media', ctl: true },
+  philipstv:     { label: 'Philips TV', icon: 'tv', cat: 'media', ctl: true },
+  cast:          { label: 'Google Cast / Nest', icon: 'speaker', cat: 'media', why: 'Google Cast devices only accept commands over the Cast protocol. Use the Google Home app or the Cast button in Chrome.' },
+  sonos:         { label: 'Sonos speaker', icon: 'speaker', cat: 'media', why: 'Sonos needs request headers that browsers won’t send to other devices. Use the Sonos app.' },
+  airplay:       { label: 'AirPlay device (Apple TV, HomePod or Mac)', icon: 'speaker', cat: 'media', why: 'AirPlay is Apple’s own protocol. Control it from Control Center on an iPhone or Mac.' },
+  plex:          { label: 'Plex Media Server', icon: 'server', cat: 'media' },
+  jellyfin:      { label: 'Jellyfin server', icon: 'server', cat: 'media' },
+  homeassistant: { label: 'Home Assistant', icon: 'hub', cat: 'other', why: 'Home Assistant has its own dashboard. Use “Open web page” and control everything from there.' },
+  wemo:          { label: 'Belkin Wemo (possible)', icon: 'plug', cat: 'light', why: 'Wemo uses SOAP requests that browsers can’t send to other devices. Use the Wemo app or Home Assistant.' },
+  kasa:          { label: 'TP-Link Kasa (possible)', icon: 'plug', cat: 'light', why: 'Kasa devices use a raw network protocol that web pages can’t speak. Use the Kasa/Tapo app or Home Assistant.' },
+  printer:       { label: 'Printer', icon: 'printer', cat: 'other' },
+  nas:           { label: 'NAS / server', icon: 'server', cat: 'other' },
+  router:        { label: 'Router / gateway', icon: 'router', cat: 'other', why: 'Your router’s web page usually lists every connected device, including the ones this scan can’t see.' },
+  web:           { label: 'Device with a web page', icon: 'globe', cat: 'other' },
+  unknown:       { label: 'Unidentified device', icon: 'question', cat: 'other', why: 'This address answered, but it didn’t reveal what it is. It may be a phone, computer, TV or smart-home gadget. If you know what it is, set the type under Settings.' },
+};
+
+const EXTRA_PORTS = [8080, 8008, 8060, 1400, 8123, 32400, 8096, 8001, 1925, 631, 7000, 5000, 49153];
+const SILENT_PORTS = [9999]; // non-web services that accept a connection and then say nothing
+const WEB_LINKS = { 80: ['Open web page', '/'], 443: ['Open web page (https)', '/'], 8080: ['Open port 8080', '/'], 8123: ['Open Home Assistant', '/'], 32400: ['Open Plex', '/web'], 8096: ['Open Jellyfin', '/'], 631: ['Printer settings', '/'], 5000: ['Open port 5000', '/'] };
+const PORT_NAMES = { 80: 'web', 443: 'https', 8080: '8080', 8008: 'cast', 8060: 'roku', 1400: 'sonos', 8123: 'home-assistant', 32400: 'plex', 8096: 'jellyfin', 8001: 'samsung', 1925: 'jointspace', 631: 'ipp', 7000: 'airplay', 5000: '5000', 49153: 'upnp', 9999: 'kasa?' };
+
+/* ---------------------------------------------------------------- storage */
+const STORE_KEY = 'home-network-devices.v1';
+const store = (() => {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(STORE_KEY)); } catch {}
+  return Object.assign({ devices: {}, hue: {}, samsung: {}, settings: {} }, s || {});
+})();
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {} }, 150);
+}
+
+const typeOf = d => d.typeOverride || d.type || 'unknown';
+const typeInfo = d => TYPES[typeOf(d)] || TYPES.unknown;
+function displayName(d) {
+  if (d.customName) return d.customName;
+  if (d.name) return d.name;
+  const t = typeOf(d);
+  if (t === 'unknown') return `Device .${d.ip.split('.')[3]}`;
+  return typeInfo(d).label.replace(/ \(possible\)$/, '');
+}
+function upsert(ip, patch) {
+  const d = store.devices[ip] || (store.devices[ip] = { ip, ports: [], silent: [], info: {}, firstSeen: Date.now() });
+  Object.assign(d, patch);
+  d.info = d.info || {};
+  scheduleRender(); save();
+  return d;
+}
+
+/* ---------------------------------------------------------------- discovery */
+let scan = null;
+
+function scanSettings() {
+  return {
+    timeout: clamp(+$('#timeout').value || 2000, 300, 10000),
+    parallel: clamp(+$('#parallel').value || 48, 4, 128),
+  };
+}
+
+async function discover(ip, sc) {
+  const T = sc.timeout, sig = sc.master.signal;
+  const [h, s] = await Promise.all([probe(`http://${ip}/`, T, sig), probe(`https://${ip}/`, T, sig)]);
+  if (sc.cancelled) return null;
+  if (h.s === 'timeout' && s.s === 'timeout') return null;
+  const ports = [];
+  if (h.s === 'open') ports.push(80);
+  if (s.s === 'open') ports.push(443);
+  return {
+    ports,
+    conf: ports.length ? 'confirmed' : 'probable',
+    refusesFast: (h.s === 'closed' && h.ms < T * 0.6) || (s.s === 'closed' && s.ms < T * 0.6),
+  };
+}
+
+async function identifyHttp(ip) {
+  const b = `http://${ip}`;
+  const [wled, shelly, hue, tas] = await Promise.all([
+    getJSON(`${b}/json/info`), getJSON(`${b}/shelly`), getJSON(`${b}/api/config`), getJSON(`${b}/cm?cmnd=Status%200`),
+  ]);
+  if (wled && wled.ver && 'leds' in wled) {
+    return { type: 'wled', name: wled.name || null, model: `WLED ${wled.ver}${wled.arch ? ' · ' + wled.arch : ''}`, mac: fmtMac(wled.mac) };
+  }
+  if (shelly && (shelly.type || shelly.gen || shelly.model)) {
+    const gen = shelly.gen || 1;
+    const out = { type: 'shelly', mac: fmtMac(shelly.mac), fw: shelly.fw || shelly.ver || null, info: { gen } };
+    if (gen >= 2) {
+      const [di, st] = await Promise.all([getJSON(`${b}/rpc/Shelly.GetDeviceInfo`), getJSON(`${b}/rpc/Shelly.GetStatus`)]);
+      out.name = di?.name || shelly.name || null;
+      out.model = 'Shelly ' + (di?.app || shelly.app || di?.model || shelly.model || '');
+      const keys = st ? Object.keys(st) : [];
+      out.info.light = keys.some(k => /^(light|rgb|rgbw):/.test(k)) && !keys.some(k => /^switch:/.test(k));
+    } else {
+      const st = await getJSON(`${b}/settings`);
+      out.name = st?.name || null;
+      out.model = 'Shelly ' + (shelly.type || '');
+      out.info.light = !!(st && Array.isArray(st.lights) && !Array.isArray(st.relays));
+    }
+    return out;
+  }
+  if (hue && hue.bridgeid) {
+    return { type: 'hue', name: hue.name || null, model: `Hue Bridge ${hue.modelid || ''}`.trim(), mac: hue.mac || null, fw: hue.swversion || null, info: { bridgeid: hue.bridgeid } };
+  }
+  if (tas && (tas.Status || tas.StatusFWR)) {
+    return { type: 'tasmota', name: tas.Status?.DeviceName || tas.Status?.FriendlyName?.[0] || null, model: 'Tasmota ' + (tas.StatusFWR?.Version || ''), mac: tas.StatusNET?.Mac || null };
+  }
+  const esp = await sniffESPHome(ip, 2500);
+  if (esp) return { type: 'esphome', name: esp.title || null, model: 'ESPHome' };
+  return null;
+}
+
+function sniffESPHome(ip, ms) {
+  return new Promise(res => {
+    let es;
+    try { es = new EventSource(`http://${ip}/events`); } catch { return res(null); }
+    let done = false;
+    const finish = v => { if (done) return; done = true; clearTimeout(t); es.close(); res(v); };
+    const t = setTimeout(() => finish(null), ms);
+    es.addEventListener('ping', e => { let j = {}; try { j = JSON.parse(e.data); } catch {} finish({ title: j.title || null }); });
+    es.addEventListener('state', () => finish({ title: null }));
+    es.onerror = () => finish(null);
+  });
+}
+
+async function identifyByPorts(ip, ports) {
+  const has = p => ports.includes(p);
+  if (has(8060)) {
+    const x = await getText(`http://${ip}:8060/query/device-info`);
+    return { type: 'roku', name: xmlTag(x, 'user-device-name') || xmlTag(x, 'friendly-device-name'), model: xmlTag(x, 'model-name') };
+  }
+  if (has(8008)) {
+    const j = await getJSON(`http://${ip}:8008/setup/eureka_info?params=name,device_info`);
+    return { type: 'cast', name: j?.name || null, model: j?.device_info?.model_name || null };
+  }
+  if (has(1400)) {
+    const x = await getText(`http://${ip}:1400/xml/device_description.xml`);
+    return { type: 'sonos', name: xmlTag(x, 'roomName'), model: xmlTag(x, 'modelName') };
+  }
+  if (has(8123)) return { type: 'homeassistant' };
+  if (has(32400)) return { type: 'plex' };
+  if (has(8096)) return { type: 'jellyfin' };
+  if (has(8001)) {
+    const j = await getJSON(`http://${ip}:8001/api/v2/`);
+    return { type: 'samsung', name: j?.device?.name || j?.name || null, model: j?.device?.modelName || null };
+  }
+  if (has(1925)) {
+    const j = await getJSON(`http://${ip}:1925/1/system`);
+    return { type: 'philipstv', name: j?.name || null, model: j?.model || null };
+  }
+  if (has(631)) return { type: 'printer' };
+  return null;
+}
+
+async function fingerprint(ip, sc, refusesFast) {
+  const d = store.devices[ip];
+  if (!d) return;
+  const T = sc.timeout, sig = sc.master.signal;
+  const portJobs = Promise.all(EXTRA_PORTS.map(p => probe(`http://${ip}:${p}/`, T, sig).then(r => [p, r])));
+  const silentJobs = Promise.all(SILENT_PORTS.map(p => probe(`http://${ip}:${p}/`, T, sig).then(r => [p, r])));
+  const apiJob = d.ports.includes(80) ? identifyHttp(ip) : Promise.resolve(null);
+  const [pr, sr, api] = await Promise.all([portJobs, silentJobs, apiJob]);
+  if (sc.cancelled) return;
+
+  const ports = [...d.ports];
+  for (const [p, r] of pr) {
+    if (r.s === 'open') ports.push(p);
+    if (r.s === 'closed' && r.ms < T * 0.6) refusesFast = true;
+  }
+  // A port that swallows the connection on a host that otherwise refuses quickly = a silent (non-web) service.
+  const silent = refusesFast ? sr.filter(([, r]) => r.s === 'timeout').map(([p]) => p) : [];
+
+  let id = api || await identifyByPorts(ip, ports);
+  const last = +ip.split('.')[3];
+  if (!id && (last === 1 || last === 254)) id = { type: 'router' };
+  if (!id && ports.includes(7000)) id = { type: 'airplay' };
+  if (!id && ports.includes(5000)) id = { type: 'nas' };
+  if (!id && ports.includes(49153)) id = { type: 'wemo' };
+  if (!id && silent.includes(9999)) id = { type: 'kasa' };
+  if (!id && (ports.includes(80) || ports.includes(443) || ports.includes(8080))) id = { type: 'web' };
+  if (!id) id = { type: 'unknown' };
+
+  const patch = { ports: [...new Set(ports)].sort((a, b) => a - b), silent, type: id.type };
+  if (patch.ports.length && d.conf === 'probable') patch.conf = 'confirmed';
+  for (const k of ['name', 'model', 'mac', 'fw']) if (id[k]) patch[k] = id[k];
+  if (id.info) patch.info = Object.assign({}, d.info, id.info);
+  upsert(ip, patch);
+}
+
+async function startScan() {
+  if (scan) { stopScan(); return; }
+  const prefix = $('#subnet').value.trim().replace(/\.$/, '');
+  if (!/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.test(prefix) || prefix.split('.').some(o => +o > 255)) {
+    toast('Enter the first three parts of your network, e.g. 192.168.1', 'err');
+    $('#subnet').focus();
+    return;
+  }
+  let from = clamp(+$('#from').value || 1, 1, 254), to = clamp(+$('#to').value || 254, 1, 254);
+  if (from > to) [from, to] = [to, from];
+  const { timeout, parallel } = scanSettings();
+  store.settings = { subnet: prefix, from, to, timeout, parallel };
+  save();
+
+  const sc = scan = { cancelled: false, master: new AbortController(), timeout, started: performance.now() };
+  for (const d of Object.values(store.devices)) {
+    const last = +d.ip.split('.')[3];
+    if (!d.manual && d.ip.startsWith(prefix + '.') && last >= from && last <= to) d.stale = true;
+  }
+  scheduleRender();
+
+  const btn = $('#scanBtn');
+  btn.textContent = 'Stop';
+  btn.classList.remove('primary');
+  $('#progress').hidden = false;
+  const total = to - from + 1;
+  let done = 0, found = 0;
+  const bar = $('#progress .bar i'), ptext = $('#progress .ptext');
+  const update = (ip) => {
+    bar.style.width = `${(done / total) * 100}%`;
+    ptext.textContent = `Checked ${done} of ${total} addresses${ip ? ' · ' + ip : ''} · ${found} found`;
+  };
+  update();
+
+  const knock = limiter(parallel);
+  const inspect = limiter(Math.max(2, Math.round(parallel / 6)));
+  const inspections = [];
+  const jobs = [];
+  for (let i = from; i <= to; i++) {
+    const ip = `${prefix}.${i}`;
+    jobs.push(knock(async () => {
+      if (sc.cancelled) return;
+      const r = await discover(ip, sc);
+      done++;
+      if (r && !sc.cancelled) {
+        found++;
+        const prev = store.devices[ip];
+        upsert(ip, { ports: r.ports, conf: prev?.manual ? 'manual' : r.conf, stale: false, lastSeen: Date.now() });
+        inspections.push(inspect(() => sc.cancelled ? null : fingerprint(ip, sc, r.refusesFast)));
+      }
+      update(ip);
+    }));
+  }
+  await Promise.all(jobs);
+  if (!sc.cancelled) ptext.textContent = `Checked ${total} addresses · ${found} found · identifying devices…`;
+  await Promise.all(inspections);
+
+  const secs = ((performance.now() - sc.started) / 1000).toFixed(0);
+  if (scan === sc) {
+    scan = null;
+    btn.textContent = 'Scan network';
+    btn.classList.add('primary');
+    bar.style.width = '100%';
+    ptext.textContent = sc.cancelled
+      ? `Stopped · ${found} found so far`
+      : found
+        ? `Done in ${secs} s · ${found} device${found === 1 ? '' : 's'} found`
+        : `Done in ${secs} s · nothing answered. Is ${prefix}.x your network? Try “Find my network”.`;
+  }
+  scheduleRender();
+}
+
+function stopScan() {
+  if (!scan) return;
+  scan.cancelled = true;
+  scan.master.abort();
+  const btn = $('#scanBtn');
+  btn.textContent = 'Scan network';
+  btn.classList.add('primary');
+  scan = null;
+}
+
+async function rescanOne(ip) {
+  const sc = { cancelled: false, master: new AbortController(), timeout: Math.max(scanSettings().timeout, 2000) };
+  const r = await discover(ip, sc);
+  const d = store.devices[ip];
+  if (!r) {
+    if (d) upsert(ip, { stale: !d.manual });
+    toast(`${ip} didn’t answer`, 'err');
+    return false;
+  }
+  upsert(ip, { ports: r.ports, conf: d?.manual ? 'manual' : r.conf, stale: false, lastSeen: Date.now() });
+  await fingerprint(ip, sc, r.refusesFast);
+  toast('Device updated');
+  return true;
+}
+
+/* ---------------------------------------------------------------- find my network */
+function webrtcIPs(ms) {
+  return new Promise(resolve => {
+    const ips = new Set();
+    let pc, done = false;
+    const finish = () => { if (done) return; done = true; clearTimeout(t); try { pc && pc.close(); } catch {} resolve([...ips].filter(isPrivate)); };
+    const t = setTimeout(finish, ms);
+    try {
+      pc = new RTCPeerConnection({ iceServers: [] });
+      pc.createDataChannel('x');
+      pc.onicecandidate = e => {
+        if (!e.candidate) return finish();
+        const m = e.candidate.candidate.match(/(\d{1,3}(?:\.\d{1,3}){3})/);
+        if (m) ips.add(m[1]);
+      };
+      pc.createOffer().then(o => pc.setLocalDescription(o)).catch(finish);
+    } catch { finish(); }
+  });
+}
+
+const GATEWAYS = ['192.168.1.1', '192.168.0.1', '10.0.0.1', '192.168.1.254', '192.168.0.254', '192.168.100.1', '192.168.2.1', '192.168.10.1', '192.168.20.1', '192.168.50.1', '192.168.68.1', '192.168.86.1', '192.168.88.1', '192.168.178.1', '192.168.31.1', '192.168.8.1', '192.168.3.1', '192.168.4.1', '192.168.11.1', '192.168.15.1', '10.0.1.1', '10.1.1.1', '10.10.10.1', '172.16.0.1'];
+
+async function detectNetwork() {
+  const out = $('#detectOut');
+  const btn = $('#detectBtn');
+  btn.disabled = true;
+  out.replaceChildren(el('span', { class: 'muted small' }, 'Looking for your router…'));
+  const choose = prefix => { $('#subnet').value = prefix; out.replaceChildren(el('span', { class: 'muted small' }, `Using ${prefix}.x — press “Scan network”.`)); };
+  try {
+    const own = await webrtcIPs(1200);
+    if (own.length) {
+      choose(own[0].split('.').slice(0, 3).join('.'));
+      return;
+    }
+    const master = new AbortController();
+    const results = await Promise.all(GATEWAYS.map(ip => probe(`http://${ip}/`, 2500, master.signal).then(r => ({ ip, ...r }))));
+    // Prefer routers that actually served a web page; refusals can come from the router answering for other networks.
+    const open = results.filter(r => r.s === 'open').sort((a, b) => a.ms - b.ms);
+    const fast = results.filter(r => r.s === 'closed' && r.ms < 1200).sort((a, b) => a.ms - b.ms);
+    const hits = (open.length ? open : fast).slice(0, 4);
+    if (!hits.length) {
+      out.replaceChildren(el('span', { class: 'muted small' }, 'Couldn’t find your router automatically. Check your network address in your phone’s or computer’s Wi-Fi settings and type the first three parts above (e.g. 192.168.1).'));
+      return;
+    }
+    if (hits.length === 1) { choose(hits[0].ip.split('.').slice(0, 3).join('.')); return; }
+    out.replaceChildren(el('span', { class: 'muted small', style: 'align-self:center' }, 'Possible networks:'),
+      ...hits.map(h => {
+        const p = h.ip.split('.').slice(0, 3).join('.');
+        return el('button', { class: 'chip', type: 'button', onclick: () => choose(p) }, `${p}.x`);
+      }));
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ---------------------------------------------------------------- list rendering */
+const FILTERS = [
+  ['all', 'All', () => true],
+  ['ctl', 'Controllable', d => typeInfo(d).ctl],
+  ['light', 'Lights & plugs', d => typeInfo(d).cat === 'light'],
+  ['media', 'TV & audio', d => typeInfo(d).cat === 'media'],
+  ['other', 'Other', d => typeInfo(d).cat === 'other'],
+];
+let activeFilter = 'all';
+let renderPending = false;
+function scheduleRender() {
+  if (renderPending) return;
+  renderPending = true;
+  requestAnimationFrame(() => { renderPending = false; render(); });
+}
+
+const QUICK = {
+  wled: d => cmd(`http://${d.ip}/win&T=2`),
+  shelly: d => (d.info?.gen || 1) >= 2
+    ? cmd(`http://${d.ip}/rpc/${d.info?.light ? 'Light' : 'Switch'}.Toggle?id=0`)
+    : cmd(`http://${d.ip}/${d.info?.light ? 'light' : 'relay'}/0?turn=toggle`),
+  tasmota: d => cmd(`http://${d.ip}/cm?cmnd=Power%20TOGGLE`),
+};
+
+function render() {
+  const all = Object.values(store.devices).sort((a, b) => ipNum(a.ip) - ipNum(b.ip));
+  const q = $('#search').value.trim().toLowerCase();
+  const f = FILTERS.find(x => x[0] === activeFilter) || FILTERS[0];
+
+  $('#filters').replaceChildren(...FILTERS.map(([key, label, fn]) =>
+    el('button', { class: 'chip', type: 'button', 'aria-pressed': String(key === activeFilter), onclick: () => { activeFilter = key; render(); } },
+      label, el('span', { class: 'n' }, all.filter(fn).length))));
+
+  const list = all.filter(f[2]).filter(d => !q || [displayName(d), d.ip, typeInfo(d).label, d.model || ''].join(' ').toLowerCase().includes(q));
+  const ctl = all.filter(d => typeInfo(d).ctl).length;
+  $('#summary').textContent = all.length ? `${all.length} device${all.length === 1 ? '' : 's'} · ${ctl} controllable from this page` : '';
+
+  const grid = $('#grid');
+  if (!all.length) {
+    grid.replaceChildren(el('div', { class: 'empty' }, el('b', {}, 'No devices yet'),
+      'Check the network address above (or press “Find my network”), then press “Scan network”.'));
+    return;
+  }
+  if (!list.length) {
+    grid.replaceChildren(el('div', { class: 'empty' }, el('b', {}, 'Nothing matches'), 'Try another filter or search.'));
+    return;
+  }
+  grid.replaceChildren(...list.map(card));
+}
+
+function card(d) {
+  const t = typeInfo(d);
+  const conf = d.stale ? el('span', { class: 'tag warn' }, 'Not found in last scan')
+    : d.conf === 'confirmed' ? el('span', { class: 'tag ok' }, 'Confirmed')
+    : d.conf === 'manual' ? el('span', { class: 'tag' }, 'Added by you')
+    : el('span', { class: 'tag' }, 'Probably there');
+  const ports = (d.ports || []).filter(p => p !== 80 && p !== 443).map(p => el('span', { class: 'tag' }, PORT_NAMES[p] || p));
+  const web = webPorts(d)[0];
+  return el('article', { class: 'card' + (d.stale ? ' stale' : '') },
+    el('div', { class: 'card-head' },
+      el('div', { class: `ico c-${t.cat}`, html: ICONS[t.icon], 'aria-hidden': 'true' }),
+      el('div', { class: 'card-title' },
+        el('div', { class: 'name', title: displayName(d) }, displayName(d)),
+        (() => { const sub = d.model && d.model !== displayName(d) ? d.model : displayName(d) !== t.label.replace(/ \(possible\)$/, '') ? t.label : null;
+          return sub ? el('div', { class: 'sub', title: sub }, sub) : null; })())),
+    el('div', { class: 'meta' }, el('span', { class: 'tag mono' }, d.ip), conf, t.ctl ? el('span', { class: 'tag acc' }, 'Controllable') : null, ports),
+    el('div', { class: 'card-actions' },
+      el('button', { class: 'btn sm' + (t.ctl ? ' primary' : ''), type: 'button', onclick: () => openDevice(d.ip) }, t.ctl ? 'Control' : 'Details'),
+      QUICK[typeOf(d)] ? el('button', { class: 'btn sm', type: 'button', onclick: () => QUICK[typeOf(d)](d) }, 'Toggle on/off') : null,
+      web ? el('a', { class: 'btn sm', href: webUrl(d.ip, web), target: '_blank', rel: 'noopener noreferrer' }, 'Open web page') : null));
+}
+const webPorts = d => { const w = (d.ports || []).filter(p => WEB_LINKS[p]); return w.length || typeOf(d) !== 'router' ? w : [80]; };
+const webUrl = (ip, p) => `${p === 443 ? 'https' : 'http'}://${ip}${p === 80 || p === 443 ? '' : ':' + p}${WEB_LINKS[p][1]}`;
+
+/* ---------------------------------------------------------------- control widgets */
+function section(title, ...kids) { return el('section', { class: 'sect' }, title ? el('h3', {}, title) : null, ...kids); }
+function note(text, kind = '') { return el('div', { class: 'note ' + kind }, text); }
+
+// On/Off control; state may be true/false or null (unknown).
+function powerRow(label, state, onSet, sub, words = ['On', 'Off']) {
+  const on = el('button', { type: 'button' }, words[0]);
+  const off = el('button', { type: 'button' }, words[1]);
+  const paint = s => { on.classList.toggle('active', s === true); off.classList.toggle('active', s === false); };
+  paint(state);
+  on.addEventListener('click', async () => { if (await onSet(true) !== false) paint(true); });
+  off.addEventListener('click', async () => { if (await onSet(false) !== false) paint(false); });
+  const row = el('div', { class: 'row' }, el('div', { class: 'lbl' }, label, sub ? el('small', {}, sub) : null), el('div', { class: 'seg', role: 'group', 'aria-label': label }, on, off));
+  row.setState = paint;
+  return row;
+}
+function sliderRow(label, min, max, value, onCommit) {
+  const val = el('span', { class: 'val mono' }, value);
+  const input = el('input', { type: 'range', min, max, value: clamp(+value || min, min, max), 'aria-label': label });
+  input.addEventListener('input', () => { val.textContent = input.value; });
+  input.addEventListener('change', () => onCommit(+input.value));
+  const row = el('div', { class: 'row' }, el('div', { class: 'lbl' }, label), input, val);
+  row.setValue = v => { if (document.activeElement !== input) { input.value = v; val.textContent = v; } };
+  return row;
+}
+function colorRow(label, value, onCommit) {
+  const input = el('input', { type: 'color', value, 'aria-label': label });
+  input.addEventListener('change', () => onCommit(input.value));
+  return el('div', { class: 'row' }, el('div', { class: 'lbl' }, label), input);
+}
+function selectRow(label, options, value, onCommit) {
+  const sel = el('select', { 'aria-label': label }, options.map(([v, t]) => el('option', { value: String(v) }, t)));
+  sel.value = String(value);
+  sel.addEventListener('change', () => onCommit(sel.value));
+  return el('div', { class: 'row' }, el('div', { class: 'lbl' }, label), sel);
+}
+function buttonsRow(label, buttons, sub) {
+  return el('div', { class: 'row' }, el('div', { class: 'lbl' }, label, sub ? el('small', {}, sub) : null),
+    el('div', { class: 'btns' }, buttons.map(([t, fn]) => el('button', { class: 'btn sm', type: 'button', onclick: fn }, t))));
+}
+
+const REMOTE_LAYOUT = [
+  ['row', [['power', 'Power', 'pwr'], ['source', 'Input'], ['home', 'Home'], ['back', 'Back']]],
+  ['dpad'],
+  ['row', [['rew', '◀◀'], ['play', 'Play / Pause'], ['ff', '▶▶'], ['info', 'Info']]],
+  ['row', [['voldown', 'Vol −'], ['mute', 'Mute'], ['volup', 'Vol +']]],
+  ['row', [['chdown', 'Ch −'], ['chup', 'Ch +']]],
+];
+const KEY_TITLES = { rew: 'Rewind', ff: 'Fast forward', up: 'Up', down: 'Down', left: 'Left', right: 'Right', ok: 'OK' };
+function remote(map, send) {
+  const btn = (k, text, cls = '') => map[k] ? el('button', {
+    class: 'rbtn ' + cls, type: 'button', title: KEY_TITLES[k] || text, 'aria-label': KEY_TITLES[k] || text,
+    onclick: async e => {
+      const b = e.currentTarget;
+      b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 180);
+      const ok = await send(map[k]);
+      if (ok === false) toast('The device didn’t answer', 'err');
+    },
+  }, text) : null;
+  return el('div', { class: 'remote' }, REMOTE_LAYOUT.map(([kind, items]) => {
+    if (kind === 'dpad') return el('div', { class: 'dpad' }, el('span'), btn('up', '▲') || el('span'), el('span'),
+      btn('left', '◀') || el('span'), btn('ok', 'OK', 'okb') || el('span'), btn('right', '▶') || el('span'),
+      el('span'), btn('down', '▼') || el('span'), el('span'));
+    const kids = items.map(([k, t, c]) => btn(k, t, c)).filter(Boolean);
+    return kids.length ? el('div', { class: 'r-row' }, kids) : null;
+  }));
+}
+
+/* ---------------------------------------------------------------- per-device controllers */
+const CONTROLLERS = {
+  async wled(d, box) {
+    const b = `http://${d.ip}`;
+    const [st, eff] = await Promise.all([getJSON(`${b}/json/state`), getJSON(`${b}/json/eff`)]);
+    const seg = st?.seg?.[0];
+    const col = seg?.col?.[0];
+    box.append(
+      powerRow('Power', st ? !!st.on : null, on => cmd(`${b}/win&T=${on ? 1 : 0}`)),
+      sliderRow('Brightness', 1, 255, st?.bri ?? 128, v => cmd(`${b}/win&A=${v}`)),
+      colorRow('Color', col ? rgbHex(col) : '#ffa64d', hex => { const [r, g, bl] = hexRgb(hex); return cmd(`${b}/win&R=${r}&G=${g}&B=${bl}`); }),
+      Array.isArray(eff) ? selectRow('Effect', eff.map((n, i) => [i, n]).filter(([, n]) => n && n !== 'RSVD' && n !== '-'), seg?.fx ?? 0, v => cmd(`${b}/win&FX=${v}`)) : null,
+      st ? null : note('Couldn’t read the current state, but the controls still send commands.'));
+  },
+
+  async shelly(d, box, ctx) {
+    const b = `http://${d.ip}`;
+    let gen = d.info?.gen;
+    if (!gen) {
+      const s = await getJSON(`${b}/shelly`);
+      if (s) { gen = s.gen || 1; d.info.gen = gen; save(); }
+    }
+    if (!gen) {
+      box.append(note('Which kind of Shelly is this? Gen 1 means older models (Shelly 1, 2.5, Dimmer, Plug S). Gen 2+ means Plus, Pro, Gen3 and Gen4 models.'),
+        buttonsRow('Generation', [['Gen 1', () => { d.info.gen = 1; save(); ctx.reload(); }], ['Gen 2+', () => { d.info.gen = 2; save(); ctx.reload(); }]]));
+      return;
+    }
+    let st;
+    if (gen >= 2) {
+      st = await getJSON(`${b}/rpc/Shelly.GetStatus`);
+      let keys = st ? Object.keys(st).filter(k => /^(switch|light|rgb|rgbw|cover):\d+$/.test(k)).sort() : [];
+      if (!keys.length) keys = [d.info?.light ? 'light:0' : 'switch:0'];
+      const NS = { switch: 'Switch', light: 'Light', rgb: 'RGB', rgbw: 'RGBW', cover: 'Cover' };
+      for (const k of keys) {
+        const [kind, id] = k.split(':');
+        const s = st?.[k];
+        const n = keys.filter(x => x.startsWith(kind + ':')).length > 1 ? ` ${+id + 1}` : '';
+        if (kind === 'cover') {
+          box.append(buttonsRow(`Cover${n}`, [['Open', () => cmd(`${b}/rpc/Cover.Open?id=${id}`)], ['Stop', () => cmd(`${b}/rpc/Cover.Stop?id=${id}`)], ['Close', () => cmd(`${b}/rpc/Cover.Close?id=${id}`)]],
+            s?.current_pos != null ? `Position ${s.current_pos}%` : null));
+        } else {
+          box.append(powerRow(kind === 'switch' ? `Output${n}` : `Light${n}`, s ? !!s.output : null, on => cmd(`${b}/rpc/${NS[kind]}.Set?id=${id}&on=${on}`),
+            s?.apower != null ? `${s.apower} W` : null));
+          if (kind !== 'switch') box.append(sliderRow('Brightness', 1, 100, s?.brightness ?? 50, v => cmd(`${b}/rpc/${NS[kind]}.Set?id=${id}&on=true&brightness=${v}`)));
+        }
+      }
+    } else {
+      st = await getJSON(`${b}/status`);
+      const relays = st ? (st.relays || []) : (d.info?.light ? [] : [{}]);
+      const lights = st ? (st.lights || []) : (d.info?.light ? [{}] : []);
+      const rollers = st?.rollers || [];
+      relays.forEach((r, i) => box.append(powerRow(relays.length > 1 ? `Relay ${i + 1}` : 'Power', 'ison' in r ? r.ison : null, on => cmd(`${b}/relay/${i}?turn=${on ? 'on' : 'off'}`))));
+      lights.forEach((l, i) => box.append(
+        powerRow(lights.length > 1 ? `Light ${i + 1}` : 'Light', 'ison' in l ? l.ison : null, on => cmd(`${b}/light/${i}?turn=${on ? 'on' : 'off'}`)),
+        sliderRow('Brightness', 1, 100, l.brightness ?? 50, v => cmd(`${b}/light/${i}?turn=on&brightness=${v}`))));
+      rollers.forEach((r, i) => box.append(buttonsRow(`Cover ${i + 1}`, [['Open', () => cmd(`${b}/roller/${i}?go=open`)], ['Stop', () => cmd(`${b}/roller/${i}?go=stop`)], ['Close', () => cmd(`${b}/roller/${i}?go=close`)]])));
+    }
+    if (!st) box.append(note('Couldn’t read the current state. Commands are still sent, but if the Shelly has a password set it will reject them.'));
+    box.append(el('div', { class: 'links' }, el('button', { class: 'btn sm', type: 'button', onclick: () => { d.info.gen = gen >= 2 ? 1 : 2; save(); ctx.reload(); } }, `Switch to Gen ${gen >= 2 ? '1' : '2+'} commands`)));
+  },
+
+  async tasmota(d, box) {
+    const b = `http://${d.ip}/cm?cmnd=`;
+    const st = await getJSON(b + 'State');
+    let powers = st ? Object.keys(st).filter(k => /^POWER\d*$/.test(k)).sort() : [];
+    if (!powers.length) powers = ['POWER'];
+    for (const k of powers) {
+      box.append(powerRow(powers.length > 1 ? `Relay ${k.slice(5) || 1}` : 'Power', st && k in st ? st[k] === 'ON' : null,
+        on => cmd(b + encodeURIComponent(`${k === 'POWER' ? 'Power' : 'Power' + k.slice(5)} ${on ? 'ON' : 'OFF'}`))));
+    }
+    if (!st || 'Dimmer' in st) box.append(sliderRow(st ? 'Brightness' : 'Brightness (bulbs & dimmers only)', 0, 100, st?.Dimmer ?? 50, v => cmd(b + encodeURIComponent(`Dimmer ${v}`))));
+    if (!st || 'Color' in st) box.append(colorRow(st ? 'Color' : 'Color (color bulbs only)', '#ffa64d', hex => cmd(b + encodeURIComponent(`Color ${hexRgb(hex).join(',')}`))));
+    const input = el('input', { type: 'text', class: 'mono', placeholder: 'e.g. Power2 TOGGLE', 'aria-label': 'Tasmota command' });
+    const go = () => { if (input.value.trim()) cmd(b + encodeURIComponent(input.value.trim())); };
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    box.append(el('h4', {}, 'Send a console command'), el('div', { class: 'inline' }, input, el('button', { class: 'btn', type: 'button', onclick: go }, 'Send')));
+    if (!st) box.append(note('Tasmota doesn’t let web pages read its replies, so the current state is unknown. Commands still work. If your Tasmota build supports CORS, running the command “CORS *” lets this page read the state.'));
+  },
+
+  async esphome(d, box, ctx) {
+    const status = el('div', { class: 'status' }, 'Connecting to the device…');
+    const list = el('div');
+    box.append(status, list);
+    const rows = new Map();
+    const post = (path, action, qs = '') => cmd(`http://${d.ip}/${path}/${action}${qs}`, { method: 'POST' });
+    let es = null, got = false;
+    try { es = new EventSource(`http://${d.ip}/events`); } catch {}
+    ctx.cleanup.push(() => es && es.close());
+    const fail = setTimeout(() => { if (!got) { status.textContent = 'Couldn’t load the device’s controls. Its web server may be off, or it blocks web pages. Use the manual controls below.'; es && es.close(); } }, 5000);
+    ctx.cleanup.push(() => clearTimeout(fail));
+    if (es) {
+      es.addEventListener('ping', () => { if (!got) status.textContent = 'Connected. Loading controls…'; });
+      es.addEventListener('state', e => {
+        let j; try { j = JSON.parse(e.data); } catch { return; }
+        if (!j.id) return;
+        got = true; status.textContent = 'Live';
+        const domain = j.id.split('-')[0];
+        const path = j.name_id ? j.name_id.split('/').map(encodeURIComponent).join('/') : `${domain}/${encodeURIComponent(j.id.slice(domain.length + 1))}`;
+        const label = j.name || j.id.slice(domain.length + 1).replace(/_/g, ' ');
+        const existing = rows.get(j.id);
+        if (existing) { existing.update(j); return; }
+        const r = esphomeRow(domain, label, path, j, post);
+        if (r) { rows.set(j.id, r); list.append(r); }
+      });
+    }
+    // Manual fallback
+    const domainSel = el('select', { 'aria-label': 'Entity type' }, ['switch', 'light', 'fan', 'button', 'cover', 'lock'].map(x => el('option', { value: x }, x)));
+    const idIn = el('input', { type: 'text', class: 'mono', placeholder: 'entity id, e.g. relay', 'aria-label': 'Entity id' });
+    const actSel = el('select', { 'aria-label': 'Action' }, ['toggle', 'turn_on', 'turn_off', 'press', 'open', 'close', 'stop', 'lock', 'unlock'].map(x => el('option', { value: x }, x)));
+    box.append(el('details', { style: 'margin-top:10px' }, el('summary', { class: 'small muted', style: 'cursor:pointer' }, 'Manual control'),
+      el('div', { class: 'inline', style: 'margin-top:10px;flex-wrap:wrap' }, domainSel, idIn, actSel,
+        el('button', { class: 'btn', type: 'button', onclick: () => idIn.value.trim() && post(`${domainSel.value}/${encodeURIComponent(idIn.value.trim())}`, actSel.value) }, 'Send'))));
+  },
+
+  async hue(d, box, ctx) {
+    const key = d.info?.bridgeid || d.ip;
+    const base = `http://${d.ip}/api`;
+    const req = async (url, method = 'GET', body) => {
+      try { const r = await fetch(url, { method, body: body ? JSON.stringify(body) : undefined, cache: 'no-store', credentials: 'omit' }); return await r.json(); } catch { return null; }
+    };
+    const set = async (url, body) => {
+      const r = await req(url, 'PUT', body);
+      const ok = Array.isArray(r) && r.some(x => x.success);
+      toast(ok ? 'Done' : 'The bridge rejected the command', ok ? '' : 'err');
+      return ok;
+    };
+    const user = store.hue[key];
+    if (!user) {
+      box.append(note('Pair this page with your Hue Bridge once: press the round button on top of the bridge, then click Pair within 30 seconds.'),
+        el('button', { class: 'btn primary', type: 'button', onclick: async () => {
+          const r = await req(base, 'POST', { devicetype: 'home_network#browser' });
+          if (r?.[0]?.success?.username) { store.hue[key] = r[0].success.username; save(); toast('Paired with the Hue Bridge'); ctx.reload(); }
+          else if (r?.[0]?.error) toast(r[0].error.type === 101 ? 'Press the button on the bridge first, then click Pair' : r[0].error.description, 'err');
+          else toast('The bridge didn’t answer', 'err');
+        } }, 'Pair'));
+      return;
+    }
+    const [lights, groups] = await Promise.all([req(`${base}/${user}/lights`), req(`${base}/${user}/groups`)]);
+    if (Array.isArray(lights) && lights[0]?.error?.type === 1) { delete store.hue[key]; save(); ctx.reload(); return; }
+    if (!lights) { box.append(note('Couldn’t reach the bridge.', 'warn')); return; }
+    box.append(buttonsRow('All lights', [['On', () => set(`${base}/${user}/groups/0/action`, { on: true })], ['Off', () => set(`${base}/${user}/groups/0/action`, { on: false })]]));
+    const rooms = groups ? Object.entries(groups).filter(([, g]) => g.type === 'Room' || g.type === 'Zone') : [];
+    if (rooms.length) {
+      box.append(el('h4', {}, 'Rooms'));
+      for (const [gid, g] of rooms) box.append(powerRow(g.name, g.state ? !!g.state.any_on : null, on => set(`${base}/${user}/groups/${gid}/action`, { on })));
+    }
+    const ls = Object.entries(lights);
+    if (ls.length) box.append(el('h4', {}, 'Lights'));
+    for (const [lid, l] of ls) {
+      box.append(powerRow(l.name, !!l.state?.on, on => set(`${base}/${user}/lights/${lid}/state`, { on }), l.state?.reachable === false ? 'Unreachable' : null));
+      if (l.state && 'bri' in l.state) box.append(sliderRow('Brightness', 1, 254, l.state.bri, v => set(`${base}/${user}/lights/${lid}/state`, { on: true, bri: v })));
+    }
+    box.append(el('div', { class: 'links' }, el('button', { class: 'btn sm', type: 'button', onclick: () => { delete store.hue[key]; save(); ctx.reload(); } }, 'Unpair')));
+  },
+
+  roku(d, box) {
+    const b = `http://${d.ip}:8060`;
+    const send = k => fire(`${b}/keypress/${k}`, { method: 'POST' });
+    box.append(remote({ power: 'Power', home: 'Home', back: 'Back', up: 'Up', down: 'Down', left: 'Left', right: 'Right', ok: 'Select', rew: 'Rev', play: 'Play', ff: 'Fwd', info: 'Info', voldown: 'VolumeDown', mute: 'VolumeMute', volup: 'VolumeUp', chdown: 'ChannelDown', chup: 'ChannelUp' }, send));
+    const APPS = [['Netflix', 12], ['YouTube', 837], ['Prime Video', 13], ['Disney+', 291097], ['Max', 61322], ['Apple TV', 551012], ['Spotify', 22297]];
+    box.append(el('h4', {}, 'Open an app'), el('div', { class: 'btns', style: 'justify-content:flex-start' },
+      APPS.map(([n, id]) => el('button', { class: 'btn sm', type: 'button', onclick: () => cmd(`${b}/launch/${id}`, { method: 'POST' }) }, n))));
+    const text = el('input', { type: 'text', placeholder: 'Type into a search box on the TV', 'aria-label': 'Text to type on the Roku' });
+    const typeIt = async () => { for (const ch of text.value) { await fire(`${b}/keypress/Lit_${encodeURIComponent(ch)}`, { method: 'POST' }); await sleep(60); } text.value = ''; toast('Sent'); };
+    text.addEventListener('keydown', e => { if (e.key === 'Enter') typeIt(); });
+    box.append(el('h4', {}, 'Keyboard'), el('div', { class: 'inline' }, text, el('button', { class: 'btn', type: 'button', onclick: typeIt }, 'Type')),
+      note('Nothing happening? On the Roku, go to Settings › System › Advanced system settings › Control by mobile apps, and set Network access to Default or Permissive. Some Roku software versions refuse commands from web pages.'));
+  },
+
+  samsung(d, box, ctx) {
+    let ws = null;
+    const status = el('div', { class: 'status' }, 'Not connected.');
+    const connect = secure => {
+      try { ws && ws.close(); } catch {}
+      const name = btoa('Home Network Remote');
+      const tok = store.samsung[d.ip];
+      const url = secure
+        ? `wss://${d.ip}:8002/api/v2/channels/samsung.remote.control?name=${name}${tok ? '&token=' + tok : ''}`
+        : `ws://${d.ip}:8001/api/v2/channels/samsung.remote.control?name=${name}`;
+      status.textContent = 'Connecting… If the TV asks whether to allow this device, choose Allow.';
+      try { ws = new WebSocket(url); } catch { status.textContent = 'Couldn’t open a connection.'; return; }
+      let opened = false;
+      ws.onmessage = e => {
+        let j; try { j = JSON.parse(e.data); } catch { return; }
+        if (j.event === 'ms.channel.connect') {
+          opened = true; status.textContent = 'Connected.';
+          if (j.data?.token) { store.samsung[d.ip] = j.data.token; save(); }
+        } else if (j.event === 'ms.channel.unauthorized') status.textContent = 'The TV refused. Try again and choose Allow on the TV.';
+      };
+      ws.onerror = () => {
+        if (opened) return;
+        status.replaceChildren(secure
+          ? el('span', {}, 'Secure connection failed. Open ', el('a', { href: `https://${d.ip}:8002`, target: '_blank', rel: 'noopener noreferrer' }, `https://${d.ip}:8002`), ' in a new tab, accept the certificate warning, then come back and connect again.')
+          : 'Connection failed. TVs from 2018 onwards need the secure connection.');
+      };
+      ws.onclose = () => { if (opened) status.textContent = 'Disconnected.'; };
+    };
+    ctx.cleanup.push(() => { try { ws && ws.close(); } catch {} });
+    const send = key => {
+      if (!ws || ws.readyState !== 1) { toast('Connect to the TV first', 'err'); return null; }
+      ws.send(JSON.stringify({ method: 'ms.remote.control', params: { Cmd: 'Click', DataOfCmd: key, Option: 'false', TypeOfRemote: 'SendRemoteKey' } }));
+      return true;
+    };
+    box.append(
+      el('div', { class: 'btns', style: 'justify-content:flex-start' },
+        el('button', { class: 'btn primary', type: 'button', onclick: () => connect(true) }, 'Connect (2018+ TVs)'),
+        el('button', { class: 'btn', type: 'button', onclick: () => connect(false) }, 'Connect (2016–2017 TVs)')),
+      status,
+      remote({ power: 'KEY_POWER', source: 'KEY_SOURCE', home: 'KEY_HOME', back: 'KEY_RETURN', up: 'KEY_UP', down: 'KEY_DOWN', left: 'KEY_LEFT', right: 'KEY_RIGHT', ok: 'KEY_ENTER', rew: 'KEY_REWIND', play: 'KEY_PLAY', ff: 'KEY_FF', info: 'KEY_INFO', voldown: 'KEY_VOLDOWN', mute: 'KEY_MUTE', volup: 'KEY_VOLUP', chdown: 'KEY_CHDOWN', chup: 'KEY_CHUP' }, send),
+      note('The power button turns the TV off. A TV that’s off can’t be turned back on from a web page.'));
+  },
+
+  philipstv(d, box) {
+    const send = key => fire(`http://${d.ip}:1925/1/input/key`, { method: 'POST', body: JSON.stringify({ key }) });
+    box.append(remote({ power: 'Standby', source: 'Source', home: 'Home', back: 'Back', up: 'CursorUp', down: 'CursorDown', left: 'CursorLeft', right: 'CursorRight', ok: 'Confirm', rew: 'Rewind', play: 'PlayPause', ff: 'FastForward', info: 'Info', voldown: 'VolumeDown', mute: 'Mute', volup: 'VolumeUp', chdown: 'ChannelStepDown', chup: 'ChannelStepUp' }, send),
+      note('This works on Philips TVs with the JointSpace API (about 2011–2015). Newer Android-based Philips TVs need a paired, encrypted connection that web pages can’t make.'));
+  },
+};
+
+// One row per ESPHome entity, built from its live state event; row.update() applies later events.
+function esphomeRow(domain, label, path, j, post) {
+  const isOn = s => s === 'ON' || s === 'LOCKED' || s === true;
+  const show = n => n.state ?? n.value ?? '—';
+  let row;
+  if (['switch', 'light', 'fan', 'lock'].includes(domain)) {
+    const [onA, offA] = domain === 'lock' ? ['lock', 'unlock'] : ['turn_on', 'turn_off'];
+    const p = powerRow(label, j.state == null ? null : isOn(j.state), on => post(path, on ? onA : offA), null, domain === 'lock' ? ['Lock', 'Unlock'] : undefined);
+    const slider = domain === 'light' && j.brightness != null
+      ? sliderRow('Brightness', 1, 255, j.brightness, v => post(path, 'turn_on', `?brightness=${v}`)) : null;
+    row = el('div', {}, p, slider);
+    row.update = n => { if (n.state != null) p.setState(isOn(n.state)); if (slider && n.brightness != null) slider.setValue(n.brightness); };
+  } else if (domain === 'button') {
+    row = buttonsRow(label, [['Press', () => post(path, 'press')]]);
+  } else if (domain === 'cover') {
+    const sub = el('small', {}, j.state || '');
+    row = el('div', { class: 'row' }, el('div', { class: 'lbl' }, label, sub),
+      el('div', { class: 'btns' }, [['Open', 'open'], ['Stop', 'stop'], ['Close', 'close']].map(([t, a]) => el('button', { class: 'btn sm', type: 'button', onclick: () => post(path, a) }, t))));
+    row.update = n => { sub.textContent = n.state || ''; };
+  } else if (domain === 'number') {
+    const input = el('input', { type: 'number', value: j.value ?? '', min: j.min_value, max: j.max_value, step: j.step ?? 'any', style: 'width:110px', 'aria-label': label });
+    row = el('div', { class: 'row' }, el('div', { class: 'lbl' }, label),
+      el('div', { class: 'inline' }, input, el('button', { class: 'btn sm', type: 'button', onclick: () => post(path, 'set', `?value=${encodeURIComponent(input.value)}`) }, 'Set')));
+    row.update = n => { if (document.activeElement !== input && n.value != null) input.value = n.value; };
+  } else if (domain === 'select' && Array.isArray(j.option)) {
+    row = selectRow(label, j.option.map(o => [o, o]), j.value ?? j.state, v => post(path, 'set', `?option=${encodeURIComponent(v)}`));
+  } else {
+    const val = el('span', { class: 'mono small' }, show(j));
+    row = el('div', { class: 'row' }, el('div', { class: 'lbl' }, label), val);
+    row.update = n => { val.textContent = show(n); };
+  }
+  row.update = row.update || (() => {});
+  return row;
+}
+
+/* ---------------------------------------------------------------- device dialog */
+let dlgCleanup = [];
+function closeDevice() {
+  dlgCleanup.forEach(fn => { try { fn(); } catch {} });
+  dlgCleanup = [];
+}
+
+function openDevice(ip) {
+  const dlg = $('#dlg');
+  closeDevice();
+  const d = store.devices[ip];
+  if (!d) return;
+  const t = typeInfo(d);
+  const ico = $('#dlgIco');
+  ico.className = `ico c-${t.cat}`;
+  ico.innerHTML = ICONS[t.icon];
+  $('#dlgTitle').textContent = displayName(d);
+  $('#dlgSub').textContent = `${d.ip} · ${t.label}`;
+  const body = $('#dlgBody');
+  body.replaceChildren();
+  const ctx = { cleanup: dlgCleanup, reload: () => openDevice(ip) };
+
+  // Controls
+  const ctl = CONTROLLERS[typeOf(d)];
+  if (ctl) {
+    const box = el('div', {}, el('div', { class: 'status' }, 'Loading…'));
+    body.append(section('Controls', box));
+    Promise.resolve().then(async () => {
+      const inner = el('div');
+      const append = inner.append.bind(inner);
+      inner.append = (...kids) => append(...kids.flat().filter(k => k != null && k !== false));
+      try { await ctl(d, inner, ctx); } catch (e) { inner.append(note('Something went wrong loading the controls: ' + e.message, 'warn')); }
+      box.replaceChildren(inner);
+    });
+  } else if (t.why) {
+    body.append(section('Control', note(t.why)));
+  }
+
+  // Details
+  const links = webPorts(d).map(p => el('a', { class: 'btn sm', href: webUrl(d.ip, p), target: '_blank', rel: 'noopener noreferrer' }, WEB_LINKS[p][0]));
+  const portsTxt = [...(d.ports || []).map(p => `${p} (${PORT_NAMES[p] || 'web'})`), ...(d.silent || []).map(p => `${p} (${PORT_NAMES[p] || 'other'})`)].join(', ');
+  const kv = [
+    ['Address', el('span', { class: 'mono' }, d.ip)],
+    ['Status', d.stale ? 'Not found in the last scan' : d.conf === 'confirmed' ? 'Confirmed: answered a web request' : d.conf === 'manual' ? 'Added by you' : 'Probably there: answered, but has no web page'],
+    d.model ? ['Model', d.model] : null,
+    d.mac ? ['MAC address', el('span', { class: 'mono' }, d.mac)] : null,
+    d.fw ? ['Firmware', d.fw] : null,
+    ['Open ports', portsTxt || 'None found'],
+    d.lastSeen ? ['Last seen', new Date(d.lastSeen).toLocaleString()] : null,
+  ].filter(Boolean);
+  body.append(section('Details', el('dl', { class: 'kv' }, kv.map(([k, v]) => [el('dt', {}, k), el('dd', {}, v)])), links.length ? el('div', { class: 'links' }, links) : null));
+
+  // Settings
+  const nameIn = el('input', { type: 'text', value: d.customName || '', placeholder: d.name || displayName(d), 'aria-label': 'Name' });
+  const typeSel = el('select', { 'aria-label': 'Type' }, el('option', { value: '' }, `Automatic (${(TYPES[d.type] || TYPES.unknown).label})`),
+    Object.entries(TYPES).filter(([k]) => k !== 'unknown').map(([k, v]) => el('option', { value: k }, v.label)));
+  typeSel.value = d.typeOverride || '';
+  body.append(section('Settings',
+    el('div', { class: 'form-grid' },
+      el('label', { class: 'field' }, el('span', {}, 'Name'), nameIn),
+      el('label', { class: 'field' }, el('span', {}, 'Device type'), typeSel),
+      el('div', { class: 'btns', style: 'justify-content:space-between' },
+        el('button', { class: 'btn danger sm', type: 'button', onclick: () => { if (confirm(`Forget ${displayName(d)} (${d.ip})?`)) { delete store.devices[ip]; save(); dlg.close(); scheduleRender(); } } }, 'Forget device'),
+        el('div', { class: 'btns' },
+          el('button', { class: 'btn sm', type: 'button', onclick: async e => { e.currentTarget.disabled = true; e.currentTarget.textContent = 'Checking…'; await rescanOne(ip); if (dlg.open) openDevice(ip); } }, 'Check again'),
+          el('button', { class: 'btn primary sm', type: 'button', onclick: () => {
+            d.customName = nameIn.value.trim() || null;
+            d.typeOverride = typeSel.value || null;
+            save(); scheduleRender(); toast('Saved'); openDevice(ip);
+          } }, 'Save'))))));
+
+  // Raw request tool
+  body.append(section('Send a web request', requestTool(d)));
+
+  if (!dlg.open) dlg.showModal();
+}
+
+function requestTool(d) {
+  const method = el('select', { 'aria-label': 'Method' }, ['GET', 'POST', 'PUT'].map(m => el('option', { value: m }, m)));
+  const url = el('input', { type: 'text', class: 'mono', value: `http://${d.ip}/`, 'aria-label': 'URL' });
+  const bodyIn = el('textarea', { rows: 3, class: 'mono', placeholder: 'Request body (optional)', 'aria-label': 'Request body', style: 'width:100%;margin-top:8px;display:none' });
+  method.addEventListener('change', () => { bodyIn.style.display = method.value === 'GET' ? 'none' : 'block'; });
+  const out = el('pre', { class: 'out' });
+  const send = async () => {
+    out.textContent = 'Sending…';
+    const m = method.value, u = url.value.trim();
+    const body = m === 'GET' ? undefined : bodyIn.value;
+    // One real request only: read the reply if the device allows it, otherwise just report delivery.
+    try {
+      const r = await fetch(u, { method: m, body, cache: 'no-store', credentials: 'omit' });
+      const txt = await r.text();
+      out.textContent = `HTTP ${r.status} ${r.statusText}\n\n${txt.slice(0, 6000)}`;
+    } catch {
+      let reachable = false;
+      try { const o = new URL(u); reachable = (await probe(`${o.protocol}//${o.host}/`, 3000)).s !== 'timeout'; } catch {}
+      out.textContent = !reachable
+        ? 'No answer. The device is unreachable or offline.'
+        : m === 'PUT'
+          ? 'The device is reachable, but it doesn’t accept PUT requests from web pages.'
+          : 'The request was probably delivered, but the device doesn’t let web pages read its reply, so it can’t be shown here.';
+    }
+  };
+  url.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+  return el('div', {}, el('div', { class: 'inline' }, method, url, el('button', { class: 'btn', type: 'button', onclick: send }, 'Send')), bodyIn, out);
+}
+
+/* ---------------------------------------------------------------- add device dialog */
+function setupAdd() {
+  const dlg = $('#addDlg');
+  $('#addType').replaceChildren(el('option', { value: '' }, 'Detect automatically'),
+    ...Object.entries(TYPES).filter(([k]) => k !== 'unknown').map(([k, v]) => el('option', { value: k }, v.label)));
+  $('#addBtn').addEventListener('click', () => {
+    $('#addForm').reset();
+    $('#addIp').value = ($('#subnet').value.trim() || '192.168.1') + '.';
+    dlg.showModal();
+    $('#addIp').focus();
+  });
+  $('#addClose').addEventListener('click', () => dlg.close());
+  $('#addForm').addEventListener('submit', e => {
+    const ip = $('#addIp').value.trim();
+    if (!isIp(ip)) { e.preventDefault(); toast('Enter a full IP address, e.g. 192.168.1.50', 'err'); return; }
+    const type = $('#addType').value || null;
+    upsert(ip, { manual: true, conf: 'manual', stale: false, typeOverride: type, customName: $('#addName').value.trim() || null });
+    toast(`Added ${ip}. Checking it…`);
+    rescanOne(ip);
+  });
+}
+
+/* ---------------------------------------------------------------- init */
+function init() {
+  if (location.protocol === 'https:') $('#httpsWarn').hidden = false;
+  const s = store.settings || {};
+  if (s.subnet) $('#subnet').value = s.subnet;
+  if (s.from) $('#from').value = s.from;
+  if (s.to) $('#to').value = s.to;
+  if (s.timeout) $('#timeout').value = s.timeout;
+  if (s.parallel) $('#parallel').value = s.parallel;
+
+  $('#scanBtn').addEventListener('click', startScan);
+  $('#detectBtn').addEventListener('click', detectNetwork);
+  ['#subnet', '#from', '#to'].forEach(sel => $(sel).addEventListener('keydown', e => { if (e.key === 'Enter' && !scan) startScan(); }));
+  $('#search').addEventListener('input', scheduleRender);
+  $('#dlgClose').addEventListener('click', () => $('#dlg').close());
+  $('#dlg').addEventListener('close', closeDevice);
+
+  const menu = $('#moreMenu');
+  document.addEventListener('click', e => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+  menu.addEventListener('click', e => {
+    const act = e.target.closest('button')?.dataset.act;
+    if (!act) return;
+    menu.open = false;
+    if (act === 'export') {
+      const blob = new Blob([JSON.stringify(Object.values(store.devices).map(d => ({ ip: d.ip, name: displayName(d), type: typeOf(d), model: d.model || null, mac: d.mac || null, ports: d.ports, lastSeen: d.lastSeen ? new Date(d.lastSeen).toISOString() : null })), null, 2)], { type: 'application/json' });
+      const a = el('a', { href: URL.createObjectURL(blob), download: 'network-devices.json' });
+      document.body.append(a); a.click(); a.remove();
+    } else if (act === 'prune') {
+      const gone = Object.values(store.devices).filter(d => d.stale);
+      gone.forEach(d => delete store.devices[d.ip]);
+      save(); scheduleRender(); toast(`Removed ${gone.length} device${gone.length === 1 ? '' : 's'}`);
+    } else if (act === 'reset') {
+      if (!confirm('Forget all devices, names and pairings saved in this browser?')) return;
+      store.devices = {}; store.hue = {}; store.samsung = {};
+      save(); scheduleRender();
+    }
+  });
+
+  setupAdd();
+  render();
+}
+init();
+</script>
+</body>
+</html>
